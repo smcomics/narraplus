@@ -23,9 +23,9 @@ const CustomTabBar = () => {
   const currentRoute = segments[segments.length - 1] || 'home';
 
   const tabs = [
-    { name: 'home', title: 'Flip', icon: 'book' },
+    { name: 'home', title: 'Home', icon: 'home' },
     { name: 'community', title: 'Community', icon: 'people' },
-    { name: 'watch', title: 'Watch', icon: 'play' },
+    { name: 'library', title: 'Library', icon: 'library' },
     { name: 'notifications', title: 'Notifications', icon: 'notifications' },
     { name: 'account', title: 'Account', icon: 'person' },
   ];
