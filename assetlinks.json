@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.simplesoul.smcomicsdev",
+      "sha256_cert_fingerprints": [
+        "84:70:01:35:A3:07:1D:0F:23:49:E2:56:88:84:67:F0:EA:4D:57:EF:77:53:7A:FF:9D:4C:6F:4A:04:74:9C:2B"
+      ]
+    }
+  }
+]

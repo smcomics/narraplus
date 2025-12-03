@@ -1,0 +1,56 @@
+# Makefile for SM Comics (Expo + EAS)
+
+# Variables
+PLATFORM ?= android   # default: all platforms
+PROFILE ?= development # default build profile
+
+# 🔹 Run Expo locally
+start:
+	npx expo start
+
+android:
+	npx expo start --android
+
+ios:
+	npx expo start --ios
+
+web:
+	npx expo start --web
+
+# 🔹 EAS builds
+build-dev:
+	eas build --platform $(PLATFORM) --profile development
+
+build-preview:
+	eas build --platform $(PLATFORM) --profile preview
+
+build-prod:
+	eas build --platform $(PLATFORM) --profile production
+
+# 🔹 Submissions
+submit-android:
+	eas submit -p android --latest
+
+submit-ios:
+	eas submit -p ios --latest
+
+# 🔹 Updates (OTA)
+update-prod:
+	eas update --branch production --message "New production update"
+
+update-dev:
+	eas update --branch development --message "New dev update"
+
+update-preview:
+	eas update --branch preview --message "New preview update"
+
+# 🔹 Credentials
+sync-credentials:
+	eas credentials sync --all
+
+# 🔹 Clean node_modules & reset project
+clean:
+	rm -rf node_modules && pnpm install
+
+reset:
+	npx expo start -c

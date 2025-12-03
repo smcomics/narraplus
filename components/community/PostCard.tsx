@@ -1,0 +1,216 @@
+import { GlassCard } from '@/components/ui/GlassCard';
+import { firestore } from '@/firebase';
+import { useAlert } from '@/hooks/useAlert';
+import { useAuth } from '@/providers/AuthProvider';
+import { useCommunity } from '@/providers/CommunityProvider';
+import { useTheme } from '@/providers/ThemeProvider';
+import { Post } from '@/types/community.types';
+import { Ionicons } from '@expo/vector-icons';
+import { doc, increment, updateDoc } from 'firebase/firestore';
+import React, { useState } from 'react';
+import { Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { TimeAgo } from '../TimeAgo';
+import { AlertModal } from '../ui/AlertModal';
+import { CommentSection } from './CommentSection';
+import { PostActions } from './PostActions';
+import { PostMedia } from './PostMedia';
+import { UserAvatar } from './UserAvatar';
+
+interface PostCardProps {
+  post: Post;
+}
+
+export const PostCard: React.FC<PostCardProps> = ({ post }) => {
+  const { theme } = useTheme();
+  const { user } = useAuth();
+  const { likePost, deletePost } = useCommunity();
+  const [showComments, setShowComments] = useState(false);
+  const { showAlert, alertState } = useAlert();
+
+  const isLiked = user ? post.likes.includes(user.uid) : false;
+  const isOwnPost = user?.uid === post.userId;
+
+  const handleLike = () => {
+    if (!user) return;
+    likePost({ postId: post.id, userId: user.uid });
+  };
+
+  const handleDelete = async () => {
+    const confirm = await showAlert({
+      title: 'Delete Post?',
+      message: 'Are you sure you want to delete this post?',
+      type: 'confirm',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+    });
+
+    if (confirm) {
+      deletePost(post.id);
+    }
+  };
+
+  const onSharePress = async (item: Post) => {
+    const shareLink = 'https://smcomicsapp.com/community';
+    try {
+      const result = await Share.share({
+        message: shareLink,
+      });
+      if (result.action === Share.sharedAction) {
+        if (result.activityType) {
+          // Content shared successfully
+          const blogRef = doc(firestore, 'posts', item.id);
+
+          await updateDoc(blogRef, {
+            shares: increment(1),
+          });
+          console.log('Content shared successfully');
+        } else {
+          // Share canceled
+          console.log('Share canceled');
+        }
+      } else if (result.action === Share.dismissedAction) {
+        // Share dismissed
+        console.log('Share dismissed');
+      }
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.log('Error sharing content:', message);
+    }
+  };
+
+  return (
+    <GlassCard variant="elevated" style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <UserAvatar user={post.author} />
+        <View style={styles.userInfo}>
+          <View style={styles.nameRow}>
+            <Text style={[styles.userName, { color: theme.colors.text }]}>
+              {post.author.name}
+            </Text>
+            {post.author.isVerified && (
+              <Ionicons
+                name="checkmark-circle"
+                size={16}
+                color={theme.colors.primary}
+              />
+            )}
+          </View>
+          <TimeAgo date={post.createdAt} />
+        </View>
+        {isOwnPost && (
+          <TouchableOpacity onPress={handleDelete} style={styles.menuButton}>
+            <Ionicons
+              name="trash-outline"
+              size={16}
+              color={theme.colors.error}
+            />
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* Content */}
+      <Text style={[styles.content, { color: theme.colors.text }]}>
+        {post.content}
+      </Text>
+
+      {/* Media */}
+      {post.media && post.media.length > 0 && <PostMedia media={post.media} />}
+
+      {/* Stats */}
+      {post.allowInteractions ? (
+        <View style={styles.stats}>
+          <Text
+            style={[styles.statText, { color: theme.colors.textSecondary }]}
+          >
+            {post.likes.length} likes
+          </Text>
+          <Text
+            style={[styles.statText, { color: theme.colors.textSecondary }]}
+          >
+            {post.totalComments} comments
+          </Text>
+          <Text
+            style={[styles.statText, { color: theme.colors.textSecondary }]}
+          >
+            {post.shares} shares
+          </Text>
+        </View>
+      ) : (
+        <View>
+          <Text
+            style={[styles.statText, { color: theme.colors.textSecondary }]}
+          >
+            Interaction disabled
+          </Text>
+        </View>
+      )}
+
+      {/* Actions */}
+      {post.allowInteractions && (
+        <PostActions
+          isLiked={isLiked}
+          onLike={handleLike}
+          onComment={() => setShowComments(!showComments)}
+          onShare={() => {
+            onSharePress(post);
+          }}
+        />
+      )}
+
+      <CommentSection
+        visible={showComments}
+        post={post}
+        onClose={() => setShowComments(false)}
+      />
+      <AlertModal {...alertState} />
+    </GlassCard>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    // marginHorizontal: 16,
+    marginVertical: 8,
+    padding: 16,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  userInfo: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  userName: {
+    fontSize: 16,
+    fontFamily: 'Fredoka_600SemiBold',
+  },
+  menuButton: {
+    padding: 4,
+  },
+  content: {
+    fontSize: 15,
+    fontFamily: 'Fredoka_400Regular',
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  stats: {
+    flexDirection: 'row',
+    gap: 16,
+    marginBottom: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  statText: {
+    fontSize: 12,
+    fontFamily: 'Fredoka_400Regular',
+  },
+});

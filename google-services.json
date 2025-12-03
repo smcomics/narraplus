@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "979644002209",
+    "project_id": "sm-comics",
+    "storage_bucket": "sm-comics.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:979644002209:android:2908ceb8c51b79e38d65e0",
+        "android_client_info": {
+          "package_name": "com.simplesoul.smcomicsdev"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "979644002209-tp88qbud66lfrpi8kk2aonaefqof7buu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA5RoIbbaZwe8x__T6zWRMy1czV9bXsq9g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "979644002209-4nn0vr64fnbfqlvkhitgkfjed5b2g9du.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "979644002209-fnmjal1anqksb6j506lu79ocmsdpfkj4.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.simplesoul.ios.smcomicdev"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

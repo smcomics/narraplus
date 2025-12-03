@@ -1,0 +1,13 @@
+{
+  "projects": {
+    "default": "sm-comics"
+  },
+  "targets": {},
+  "etags": {
+    "sm-comics": {
+      "extensionInstances": {
+        "firestore-send-email": "34d6651f020acb1c81bcb3abf0c05a9da94fb6061e924ab7027cb2f75fcc6b71"
+      }
+    }
+  }
+}
