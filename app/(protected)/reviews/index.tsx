@@ -22,8 +22,8 @@ import {
 
 export default function ReviewScreen() {
   const params = useLocalSearchParams();
-  const comicId = params.comicId as string;
-  const comicTitle = params.comicTitle as string;
+  const contentId = params.contentId as string;
+  const contentTitle = params.contentTitle as string;
   const totalReviews = params.totalReviews as string;
   const router = useRouter();
   const { theme } = useTheme();
@@ -38,12 +38,13 @@ export default function ReviewScreen() {
 
   useEffect(() => {
     loadReviews();
-  }, [comicId]);
+  }, [contentId]);
 
   const loadReviews = async () => {
+    console.log('id', contentId);
     try {
       setLoading(true);
-      const reviewsData = await listComicReviews(comicId);
+      const reviewsData = await listComicReviews(contentId);
 
       setReviews(reviewsData);
 
@@ -68,7 +69,7 @@ export default function ReviewScreen() {
 
   const handleHelpful = async (reviewId: string) => {
     try {
-      const success = await markHelpful(comicId, reviewId);
+      const success = await markHelpful(contentId, reviewId);
       if (success) {
         // Update local state
         setReviews((prev) =>
@@ -92,8 +93,8 @@ export default function ReviewScreen() {
     router.push({
       pathname: '/(protected)/reviews/add-review',
       params: {
-        comicId,
-        comicTitle,
+        contentId,
+        contentTitle,
         userRating: hasUserReviewed
           ? reviews.find((r) => r.userId === user?.uid)?.rating
           : 0,
@@ -114,7 +115,7 @@ export default function ReviewScreen() {
 
   return (
     <BackgroundWrapper variant="withCircles">
-      <Back title={comicTitle} subtitle={`${totalReviews} review`} />
+      <Back title={contentTitle} subtitle={`${totalReviews} review`} />
 
       <FlatList
         data={reviews}

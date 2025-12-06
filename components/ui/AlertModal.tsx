@@ -223,6 +223,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 20,
     margin: 20,
+    minHeight: 250,
   },
   header: {
     flexDirection: 'row',

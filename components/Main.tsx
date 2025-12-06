@@ -1,4 +1,3 @@
-import CategorySelector from '@/components/home/CategoryLabel';
 import FeaturedContent from '@/components/home/FeaturedContent';
 import { HomeSection } from '@/components/home/HomeSection';
 import {
@@ -17,8 +16,7 @@ import { SubscriptionPill } from '@/components/home/SubscriptionPill';
 import UserProfileHeader from '@/components/home/UserProfileHeader';
 import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
 import { FeaturedContentSkeleton } from '@/components/skeleton/FeatureContentSkeleton';
-import { useCategory } from '@/providers/CategoryProvider';
-import { useContent } from '@/providers/ContentProvider';
+import { useProfile } from '@/providers/ProfileProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { Collection, Content, ContentProgress } from '@/types/content.type';
 import { router } from 'expo-router';
@@ -29,18 +27,28 @@ const CARD_WIDTH = 160;
 const CARD_MARGIN = 8;
 const CARD_TOTAL_WIDTH = CARD_WIDTH + CARD_MARGIN * 2;
 
-export default function Main() {
+export default function Main({
+  latestContents,
+  topContents,
+  collections,
+  featuredContent,
+  loading,
+  inProgress,
+  type,
+}: {
+  latestContents: Content[];
+  topContents: Content[];
+  collections: Collection[];
+  featuredContent: Content | null;
+  inProgress: ContentProgress[];
+  loading: {
+    watching?: boolean;
+    reading?: boolean;
+  };
+  type: 'reading' | 'watching';
+}) {
   const { theme } = useTheme();
-  const {
-    latestContents,
-    topContents,
-    collections,
-    featuredContent,
-    loading,
-    inProgress,
-  } = useContent();
-  const { isReadingType } = useCategory();
-
+  const { profile } = useProfile();
   const getItemLayout = useCallback(
     (_: any, index: number) => ({
       length: CARD_TOTAL_WIDTH,
@@ -50,11 +58,14 @@ export default function Main() {
     []
   );
 
+  const isLoading = loading[type] ?? false;
+  const isReadingType = type === 'reading';
+
   const sections = [
     {
       title: `Continue ${isReadingType ? 'Reading' : 'Watching'}`,
       data: inProgress,
-      loading: loading.inProgress,
+      loading: isLoading,
       render: (data: ContentProgress[]) => (
         <RenderProgressContentList data={data} getItemLayout={getItemLayout} />
       ),
@@ -64,7 +75,7 @@ export default function Main() {
     {
       title: 'Featured Collections',
       data: collections,
-      loading: loading.collections,
+      loading: isLoading,
       render: (data: Collection[]) => <RenderCollectionList data={data} />,
       skeleton: <HomeCollectionSkeleton />,
       showSeeAll: false,
@@ -72,7 +83,7 @@ export default function Main() {
     {
       title: 'Latest Releases',
       data: latestContents,
-      loading: loading.latest,
+      loading: isLoading,
       render: (data: Content[]) => (
         <RenderHorizontalContentList
           data={data}
@@ -80,13 +91,13 @@ export default function Main() {
         />
       ),
       skeleton: <HomeContentSkeleton />,
-      showSeeAll: true,
+      showSeeAll: false,
       onSeeAll: () => router.push('/(protected)/library'),
     },
     {
-      title: 'Top Reads',
+      title: `Top ${isReadingType ? 'Reads' : 'Watches'}`,
       data: topContents,
-      loading: loading.top,
+      loading: isLoading,
       render: (data: Content[]) => (
         <RenderHorizontalContentList
           data={data}
@@ -94,7 +105,7 @@ export default function Main() {
         />
       ),
       skeleton: <HomeContentSkeleton />,
-      showSeeAll: true,
+      showSeeAll: false,
       onSeeAll: () => router.push('/(protected)/library'),
     },
   ];
@@ -136,13 +147,13 @@ export default function Main() {
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                justifyContent: 'space-between',
+                justifyContent: 'flex-end',
               }}
             >
-              <CategorySelector />
+              {/* <CategorySelector /> */}
               <SubscriptionPill />
             </View>
-            {loading.featured ? (
+            {isLoading ? (
               <FeaturedContentSkeleton />
             ) : (
               featuredContent && <FeaturedContent content={featuredContent} />

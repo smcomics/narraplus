@@ -1,4 +1,3 @@
-import { useCategory } from '@/providers/CategoryProvider';
 import { useProfile } from '@/providers/ProfileProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { DarkTheme } from '@/theme/theme';
@@ -12,7 +11,6 @@ import Rating from '../ui/Rating';
 const FeaturedContent = ({ content }: { content: Content }) => {
   const { theme } = useTheme();
   const { isPremium } = useProfile();
-  const { isReadingType } = useCategory();
 
   // Format numbers for display
   const formatNumber = (num: number) => {
@@ -21,6 +19,7 @@ const FeaturedContent = ({ content }: { content: Content }) => {
   };
 
   const noAccess = content.package === 'premium' && !isPremium;
+  const isReadingType = content.mode === 'reading';
 
   return (
     <View style={styles.featuredSection}>

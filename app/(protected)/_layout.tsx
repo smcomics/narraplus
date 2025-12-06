@@ -1,4 +1,5 @@
 import CustomTabBar from '@/components/navigations/CustomTabBar';
+import { BookmarkProvider } from '@/providers/BookmarkProvider';
 import { ContentProvider } from '@/providers/ContentProvider';
 import { NotificationProvider } from '@/providers/NotificationProvider';
 import { ProfileProvider } from '@/providers/ProfileProvider';
@@ -11,6 +12,7 @@ const TAB_BAR_SCREENS = [
   'library',
   // 'notifications',
   'account',
+  'watch',
 ];
 
 export default function ProtectedLayout() {
@@ -22,10 +24,12 @@ export default function ProtectedLayout() {
     <ProfileProvider>
       <NotificationProvider>
         <ContentProvider>
-          <View style={{ flex: 1 }}>
-            <Stack screenOptions={{ headerShown: false }} />
-            {showTabBar && <CustomTabBar />}
-          </View>
+          <BookmarkProvider>
+            <View style={{ flex: 1 }}>
+              <Stack screenOptions={{ headerShown: false }} />
+              {showTabBar && <CustomTabBar />}
+            </View>
+          </BookmarkProvider>
         </ContentProvider>
       </NotificationProvider>
     </ProfileProvider>

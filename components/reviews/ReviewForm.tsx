@@ -147,8 +147,9 @@ export const ReviewForm = ({
           title="Cancel"
           variant="outline"
           size="medium"
-          style={styles.cancelButton}
           disabled={loading}
+          fullWidth={false}
+          style={{ flexGrow: 1 }}
         />
         <Button
           onPress={handleSubmit}
@@ -157,6 +158,8 @@ export const ReviewForm = ({
           size="medium"
           disabled={isSubmitDisabled}
           loading={loading}
+          fullWidth={false}
+          style={{ flexGrow: 1 }}
         />
       </View>
     </GlassCard>
@@ -214,8 +217,6 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     gap: 12,
-  },
-  cancelButton: {
-    flex: 1,
+    justifyContent: 'center',
   },
 });

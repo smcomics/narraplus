@@ -12,6 +12,7 @@ import {
   Entypo,
   FontAwesome,
   FontAwesome5,
+  Ionicons,
   MaterialCommunityIcons,
 } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -35,25 +36,38 @@ const menuItems = [
     icon: <FontAwesome5 name="coins" size={20} color={'#A759A2'} />,
     navigation: 'sm',
   },
-  // {
-  //   key: 'bookmarks',
-  //   title: 'My Bookmarks',
-  //   subtext: 'View all your bookmarks',
-  //   icon: (
-  //     <MaterialCommunityIcons
-  //       name="bookmark-multiple-outline"
-  //       size={20}
-  //       color={'#4CAF50'}
-  //     />
-  //   ),
-  //   navigation: 'bookmarks',
-  // },
+  {
+    key: 'bookmarks',
+    title: 'My Bookmarks',
+    subtext: 'View all your bookmarks',
+    icon: (
+      <MaterialCommunityIcons
+        name="bookmark-multiple-outline"
+        size={20}
+        color={'#4CAF50'}
+      />
+    ),
+    navigation: 'bookmark',
+  },
   {
     key: 'support',
     title: 'Help & Support',
     subtext: 'Get support whenever you need it',
     icon: <AntDesign name="questioncircleo" size={20} color={'#7E8EE9'} />,
     navigation: 'support',
+  },
+  {
+    key: 'notification',
+    title: 'Notifications',
+    subtext: 'View all your notifications',
+    icon: (
+      <MaterialCommunityIcons
+        name="bell-outline"
+        size={20}
+        color={'#600505ff'}
+      />
+    ),
+    navigation: 'notifications',
   },
   {
     key: 'refer',
@@ -64,7 +78,7 @@ const menuItems = [
   },
   {
     key: 'about',
-    title: 'About SM Comics',
+    title: 'About Narraplus',
     subtext: 'Get to know about us and what we stand for',
     icon: <AntDesign name="infocirlceo" size={20} color={'#6E3BD9'} />,
     navigation: '',
@@ -116,6 +130,10 @@ export default function AccountScreen() {
       signOut(auth);
       router.replace('/login');
     } else if (item.navigation) {
+      if (item.key === 'notification') {
+        router.push(`/(protected)/${item.navigation}` as any);
+        return;
+      }
       router.push(`/account/${item.navigation}` as any);
     } else {
       setModalVisible({ visible: true, type: item.key });
@@ -309,14 +327,20 @@ export default function AccountScreen() {
               style={{ alignItems: 'center', marginBottom: 10 }}
               onPress={() => setModalVisible({ visible: false, type: '' })}
             >
-              <View
+              {/* <View
                 style={{
                   width: 100,
-                  height: 4,
+                  height: 8,
                   backgroundColor: theme.colors.disabled,
                   borderRadius: 5,
                 }}
-              ></View>
+              ></View> */}
+              <Ionicons
+                name="arrow-back"
+                size={28}
+                style={{ alignSelf: 'flex-start' }}
+                color={'white'}
+              />
             </TouchableOpacity>
             {modalVisible.type === 'about' && <About />}
             {modalVisible.type === 'refer' && <ReferralModal />}
@@ -345,7 +369,7 @@ const About = () => {
           },
         ]}
       >
-        SM Comics Nigeria
+        Narraplus Nigeria
       </Text>
       <Text
         style={{
@@ -354,9 +378,9 @@ const About = () => {
           textAlign: 'justify',
           fontFamily: DarkTheme.typography.fonts.medium,
         }}
-      >{`SMCOMICSNAIJA is the first brand of SM . A comic brand from Africa that tells African inspired stories, preserve and give them value through comics and animation. Established in 2020. We focus on telling our own stories inspired by the futuristic aspirations of an African child, the realities of our present age and historical tales of Africa. We believe the African stories are significant and we tell them in the most authentic ways using comics and animation. #staytunedtoSM It is an objective of the company to inspire young creatives and motivate adults to take their arts to the next level. And for this, Sign Musea created a comic conference/concert with the goal of bringing the Afro Geeks and pop culture to as many communities as possible. This conference is tagged “THE GEEK INVASION” The first Geek Invasion was carried out in Magboro town of Lagos state. Its purpose to sensitize, empower African Crafts was achieved with over a hundred creatives in attendance.`}</Text>
+      >{`Narraplus is the first brand of SM . A comic brand from Africa that tells African inspired stories, preserve and give them value through comics and animation. Established in 2020. We focus on telling our own stories inspired by the futuristic aspirations of an African child, the realities of our present age and historical tales of Africa. We believe the African stories are significant and we tell them in the most authentic ways using comics and animation. #staytunedtoSM It is an objective of the company to inspire young creatives and motivate adults to take their arts to the next level. And for this, Sign Musea created a comic conference/concert with the goal of bringing the Afro Geeks and pop culture to as many communities as possible. This conference is tagged “THE GEEK INVASION” The first Geek Invasion was carried out in Magboro town of Lagos state. Its purpose to sensitize, empower African Crafts was achieved with over a hundred creatives in attendance.`}</Text>
       <View style={{ alignItems: 'center', paddingBottom: 50 }}>
-        <Text style={{ color: 'red', marginTop: 40 }}>SM Comics Nigeria</Text>
+        <Text style={{ color: 'red', marginTop: 40 }}>Narraplus Nigeria</Text>
         <View
           style={{
             flexDirection: 'row',

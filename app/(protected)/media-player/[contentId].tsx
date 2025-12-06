@@ -139,6 +139,7 @@ const MediaPlayerScreen = () => {
             completions: increment(1),
             status: 'completed',
             lastRead: serverTimestamp(),
+            mode: 'watching',
           },
           { merge: true }
         );
@@ -158,6 +159,7 @@ const MediaPlayerScreen = () => {
             position,
             status: 'in_progress',
             lastRead: serverTimestamp(),
+            mode: 'watching',
           },
           { merge: true }
         );

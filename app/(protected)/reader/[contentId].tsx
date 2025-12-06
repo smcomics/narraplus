@@ -47,7 +47,7 @@ const ContentReaderScreen = () => {
   const [pdfLoadProgress, setPdfLoadProgress] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [position, setPosition] = useState(0);
-  //   const [length, setLength] = useState(0);
+
   const [showControls, setShowControls] = useState(true);
 
   const controlsOpacity = useRef(new Animated.Value(1)).current;
@@ -59,19 +59,6 @@ const ContentReaderScreen = () => {
   useEffect(() => {
     loadContent();
   }, [contentId]);
-
-  useEffect(() => {
-    if (showControls && content && !isLoading) {
-      // controlsTimeout.current = setTimeout(() => {
-      //   hideControls();
-      // }, 3000);
-    }
-    return () => {
-      if (controlsTimeout.current) {
-        clearTimeout(controlsTimeout.current);
-      }
-    };
-  }, [showControls, content, isLoading]);
 
   const loadContent = async () => {
     setIsLoading(true);
@@ -153,7 +140,6 @@ const ContentReaderScreen = () => {
       const contentRef = doc(firestore, 'contents', contentId);
       const analyticsRef = doc(firestore, 'analytics', 'analytics');
 
-      // Always increment total views + global reads
       await Promise.all([
         updateDoc(contentRef, { totalViews: increment(1) }),
         updateDoc(analyticsRef, { views: increment(1) }),
@@ -172,7 +158,6 @@ const ContentReaderScreen = () => {
           updateDoc(analyticsRef, { completion: increment(1) }),
         ]);
 
-        // Save reading progress (completed)
         await setDoc(
           contentProgressDoc,
           {
@@ -182,11 +167,11 @@ const ContentReaderScreen = () => {
             completions: increment(1),
             status: 'completed',
             lastRead: serverTimestamp(),
+            mode: 'reading',
           },
           { merge: true }
         );
 
-        // Reward coins
         const coinIncrementValue = content.package === 'premium' ? 5 : 1;
 
         await updateDoc(userDocRef, {
@@ -202,12 +187,11 @@ const ContentReaderScreen = () => {
             position,
             status: 'in_progress',
             lastRead: serverTimestamp(),
+            mode: 'reading',
           },
           { merge: true }
         );
       }
-
-      showToast('Progress saved', 'success');
     } catch (error) {
       console.error('Error saving progress:', error);
       showToast('Failed to save progress', 'error');
@@ -446,15 +430,6 @@ const ContentReaderScreen = () => {
               Page {position} of {content.length}
             </Text>
           </View>
-          <TouchableOpacity
-            style={[
-              styles.controlButton,
-              { backgroundColor: theme.colors.primary + '20' },
-            ]}
-            onPress={toggleControls}
-          >
-            <Ionicons name="options" size={24} color={theme.colors.primary} />
-          </TouchableOpacity>
         </Animated.View>
 
         {/* Progress Bar */}

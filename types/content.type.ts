@@ -12,6 +12,7 @@ export interface Content {
   tagLine: string;
   length: number;
   key: string;
+  mode: 'reading' | 'watching';
   num: number;
   synopsis: string;
   thumbnail: string;
@@ -40,13 +41,16 @@ export interface Collection {
   genre: string[];
   name: string;
   type: string;
+  mode: 'reading' | 'watching';
 }
 
 export interface ContentProgress {
   id: string;
   length: number;
+  position: number;
   status: 'in_progress' | 'completed';
   completions?: number;
   lastRead?: any;
   content?: Content | null;
+  mode: 'reading' | 'watching';
 }

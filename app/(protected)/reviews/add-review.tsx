@@ -1,38 +1,28 @@
-// app/(protected)/reviews/create-update.tsx
 import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
 import { ReviewForm } from '@/components/reviews/ReviewForm';
 import Back from '@/components/ui/Back';
 import { GlassCard } from '@/components/ui/GlassCard';
-import { firestore } from '@/firebase';
 import { useAuth } from '@/providers/AuthProvider';
+import { useExtras } from '@/providers/ExtrasProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { DarkTheme } from '@/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import {
-  collection,
-  doc,
-  getDocs,
-  query,
-  setDoc,
-  updateDoc,
-  where,
-} from 'firebase/firestore';
 import React, { useState } from 'react';
 import { Alert, StatusBar, StyleSheet, Text, View } from 'react-native';
 
 function AddUpdateReview() {
   const params = useLocalSearchParams();
-  const comicId = params.comicId as string;
-  const comicTitle = params.comicTitle as string;
+  const contentId = params.contentId as string;
+  const contentTitle = params.contentTitle as string;
   const userRating = params.userRating ? Number(params.userRating) : 0;
   const userComment = (params.userComment as string) || '';
   const router = useRouter();
   const { theme } = useTheme();
   const { user } = useAuth();
   const { showToast } = useToast();
-
+  const { addOrUpdateReview } = useExtras();
   const [loading, setLoading] = useState(false);
   const [comment, setComment] = useState(userComment);
   const [rating, setRating] = useState(userRating);
@@ -47,44 +37,13 @@ function AddUpdateReview() {
     setLoading(true);
 
     try {
-      if (isEditing) {
-        // Update existing review
-        const reviewsRef = collection(firestore, 'comics', comicId, 'reviews');
-        const q = query(reviewsRef, where('userId', '==', user.uid));
-        const querySnapshot = await getDocs(q);
-
-        if (!querySnapshot.empty) {
-          const reviewDoc = querySnapshot.docs[0];
-          await updateDoc(reviewDoc.ref, {
-            rating,
-            reviewText: comment,
-            updated_at: new Date(),
-          });
-          showToast('Review updated successfully!', 'success');
-        }
-      } else {
-        // Create new review
-        const reviewId = `${user.uid}_${Date.now()}`;
-        const reviewRef = doc(
-          firestore,
-          'comics',
-          comicId,
-          'reviews',
-          reviewId
-        );
-
-        await setDoc(reviewRef, {
-          id: reviewId,
-          userId: user.uid,
-          reviewer: user.displayName || 'Anonymous User',
-          rating,
-          reviewText: comment,
-          helpfulVote: 0,
-          created_at: new Date(),
-          updated_at: new Date(),
-        });
-        showToast('Review submitted successfully!', 'success');
-      }
+      addOrUpdateReview({
+        contentId,
+        rating,
+        comment,
+        isEditing,
+      });
+      showToast('Review submitted successfully!', 'success');
 
       router.back();
     } catch (error) {
@@ -118,7 +77,7 @@ function AddUpdateReview() {
     <BackgroundWrapper variant="withCircles">
       <StatusBar hidden={true} />
 
-      <Back title={comicTitle} />
+      <Back title={contentTitle} />
 
       {/* Review Form */}
       <ReviewForm

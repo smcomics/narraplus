@@ -24,13 +24,13 @@ export function useAppBootstrap(fontLoaded: boolean) {
         const update = await Updates.checkForUpdateAsync();
         if (update.isAvailable) {
           setShowUpdateModal(true);
-          return true; // Update available
+          return true;
         }
       } catch (e) {
         console.error('Error checking for updates:', e);
       }
     }
-    return false; // No update available
+    return false;
   };
 
   const handleUpdate = async () => {
@@ -93,7 +93,8 @@ export function useAppBootstrap(fontLoaded: boolean) {
               router.replace('/(protected)/home');
             }
           } else {
-            router.replace('/(category-selection)/category-selection');
+            // router.replace('/(category-selection)/category-selection');
+            router.replace('/(protected)/home');
           }
         } else {
           router.replace('/(auth)/login');

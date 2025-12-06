@@ -78,6 +78,7 @@ const ReferralModal = () => {
           onPress={handleShare}
           size="small"
           icon="share"
+          fullWidth={false}
         />
         <Button
           title={'Copy Link'}
@@ -85,6 +86,7 @@ const ReferralModal = () => {
           size="small"
           variant="secondary"
           icon="copy"
+          fullWidth={false}
         />
       </View>
     </View>

@@ -48,7 +48,6 @@ export const CategoryProvider: React.FC<{ children: React.ReactNode }> = ({
     setSelectedCategory(category);
   };
 
-  // Fetch all active categories
   const fetchCategories = async () => {
     try {
       const categoriesQuery = query(collection(firestore, CATEGORIES_TABLE));
@@ -67,7 +66,6 @@ export const CategoryProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  // Fetch content for a specific category using categoryId
   const fetchContentForCategory = async (
     category: Category,
     contentLimit = 10
@@ -95,7 +93,6 @@ export const CategoryProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  // Fetch content for all categories
   const fetchAllCategoryContent = async (categoriesData: Category[]) => {
     const categoryContentPromises = categoriesData.map(async (category) => {
       const contents = await fetchContentForCategory(category, 10);

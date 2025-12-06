@@ -3,6 +3,7 @@ import CollapsingHeader from '@/components/content/CollapsingHeader';
 import GetSmCoinButton from '@/components/GetSmCoinButton';
 import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
 import ContentDetailSkeleton from '@/components/skeleton/ContentDetailSkeleton';
+import BookmarkButton from '@/components/ui/BookmarkButton';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { useCategory } from '@/providers/CategoryProvider';
@@ -240,19 +241,22 @@ const ContentInfo = ({
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[
-              styles.shareButton,
-              { backgroundColor: theme.colors.surface },
-            ]}
-            onPress={onShare}
-          >
-            <Ionicons
-              name="share-social-outline"
-              size={20}
-              color={theme.colors.text}
-            />
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <TouchableOpacity
+              style={[
+                styles.shareButton,
+                { backgroundColor: theme.colors.surface },
+              ]}
+              onPress={onShare}
+            >
+              <Ionicons
+                name="share-social-outline"
+                size={20}
+                color={theme.colors.text}
+              />
+            </TouchableOpacity>
+            <BookmarkButton content={content} />
+          </View>
         </View>
       </GlassCard>
 
@@ -449,7 +453,7 @@ const ContentDetailScreen = () => {
 
   const proceed = () => {
     if (content) {
-      if (isReadingType) {
+      if (content.mode === 'reading') {
         router.push(`/reader/${content.id}`);
       } else {
         router.push({
@@ -488,7 +492,6 @@ const ContentDetailScreen = () => {
         scrollY={scrollY}
         onBack={() => router.back()}
       />
-
       <Animated.ScrollView
         style={styles.scrollView}
         contentContainerStyle={[

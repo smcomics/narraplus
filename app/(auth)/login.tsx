@@ -70,7 +70,7 @@ export default function LoginScreen() {
         router.replace('/(auth)/verify-email');
       }
 
-      router.replace('/(category-selection)/category-selection');
+      router.replace('/(protected)/home');
     } catch (error: any) {
       console.error('error', error);
       showToast(error.message || 'Login Failed', 'warning');

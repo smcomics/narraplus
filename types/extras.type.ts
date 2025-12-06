@@ -10,3 +10,10 @@ export interface Review {
   helpfulVote: number;
   userId: string;
 }
+
+export interface ReviewPayload {
+  contentId: string;
+  rating: number;
+  comment: string;
+  isEditing?: boolean;
+}

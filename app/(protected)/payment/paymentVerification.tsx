@@ -132,7 +132,8 @@ const PaymentVerification = () => {
           message: `Congratulations! Your payment has been successfully verified. You are now subscribed to ${planName}. Welcome to the club!`,
           buttonText: 'Start Exploring',
           buttonAction: () =>
-            router.replace('/(category-selection)/category-selection'),
+            // router.replace('/(category-selection)/category-selection'),
+            router.replace('/(protected)/home'),
         };
       case 'error':
         return {
@@ -140,8 +141,8 @@ const PaymentVerification = () => {
           message:
             'We encountered an issue verifying your payment. Please check your internet connection and try again. If the problem persists, contact our support team.',
           buttonText: 'Continue With Free Plan',
-          buttonAction: () =>
-            router.replace('/(category-selection)/category-selection'),
+          buttonAction: () => router.replace('/(protected)/home'),
+          // router.replace('/(category-selection)/category-selection'),
         };
       case 'pending':
       default:

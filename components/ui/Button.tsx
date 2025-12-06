@@ -107,6 +107,8 @@ export const Button: React.FC<ButtonProps> = ({
       alignItems: 'center',
       overflow: 'hidden',
       position: 'relative',
+      // Add flex: 1 to make button expand by default
+      flex: 1,
     };
 
     const sizeStyle: ViewStyle = {
@@ -115,13 +117,13 @@ export const Button: React.FC<ButtonProps> = ({
       minHeight: size === 'small' ? 44 : size === 'medium' ? 52 : 60,
     };
 
+    // Simplify width handling
     const widthStyle: ViewStyle = fullWidth
       ? {
           width: '100%',
-          alignSelf: 'stretch',
         }
       : {
-          alignSelf: 'flex-start',
+          // When not fullWidth, let flex: 1 handle expansion
         };
 
     const getBackgroundColor = () => {
@@ -211,15 +213,16 @@ export const Button: React.FC<ButtonProps> = ({
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
   };
 
+  // Create animated style for the wrapper
+  const animatedWrapperStyle = {
+    flex: fullWidth ? undefined : 1, // Only use flex when not fullWidth
+    transform: [{ scale: loading ? pulse : scale }] as any,
+  };
+
   return (
-    <Animated.View
-      style={[
-        { transform: [{ scale: loading ? pulse : scale }] },
-        fullWidth && { width: '100%' },
-      ]}
-    >
+    <Animated.View style={[animatedWrapperStyle, style]}>
       <TouchableOpacity
-        style={[getButtonStyle(), style]}
+        style={getButtonStyle()}
         onPress={onPress}
         disabled={disabled || loading}
         activeOpacity={0.8}
@@ -232,7 +235,9 @@ export const Button: React.FC<ButtonProps> = ({
           style={{
             flexDirection: 'row',
             alignItems: 'center',
+            justifyContent: 'center',
             opacity: loading ? 0.8 : 1,
+            flex: 1,
           }}
         >
           {loading ? (

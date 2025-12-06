@@ -1,5 +1,5 @@
 import { firestore, storage } from '@/firebase';
-import { Review } from '@/types/extras.type';
+import { Review, ReviewPayload } from '@/types/extras.type';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   collection,
@@ -9,10 +9,13 @@ import {
   limit,
   orderBy,
   query,
+  setDoc,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { createContext, ReactNode, useContext } from 'react';
+import { useAuth } from './AuthProvider';
 
 const CONTENTS_TABLE = 'contents';
 const REVIEWS_TABLE = 'reviews';
@@ -22,6 +25,7 @@ interface ExtrasContextType {
   markHelpful: (comicId: string, reviewId: string) => Promise<boolean>;
   hasUserVoted: (reviewId: string) => Promise<boolean>;
   uploadImage: (file: any) => Promise<string>;
+  addOrUpdateReview: (review: ReviewPayload) => Promise<void>;
 }
 
 export const ExtrasContext = createContext<ExtrasContextType>(
@@ -29,6 +33,7 @@ export const ExtrasContext = createContext<ExtrasContextType>(
 );
 
 export function ExtrasProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
   const listComicReviews = async (contentId: string) => {
     try {
       const q = query(
@@ -49,6 +54,52 @@ export function ExtrasProvider({ children }: { children: ReactNode }) {
       console.error('Error fetching reviews:', error);
       throw error;
     }
+  };
+
+  const addOrUpdateReview = async (review: ReviewPayload) => {
+    if (!user) return;
+
+    try {
+      if (review.isEditing) {
+        const reviewsRef = collection(
+          firestore,
+          'contents',
+          review.contentId,
+          'reviews'
+        );
+        const q = query(reviewsRef, where('userId', '==', user.uid));
+        const querySnapshot = await getDocs(q);
+
+        if (!querySnapshot.empty) {
+          const reviewDoc = querySnapshot.docs[0];
+          await updateDoc(reviewDoc.ref, {
+            rating: review.rating,
+            reviewText: review?.comment,
+            updated_at: new Date(),
+          });
+        }
+      } else {
+        const reviewId = `${user.uid}_${Date.now()}`;
+        const reviewRef = doc(
+          firestore,
+          'contents',
+          review.contentId,
+          'reviews',
+          reviewId
+        );
+
+        await setDoc(reviewRef, {
+          id: reviewId,
+          userId: user.uid,
+          reviewer: user.displayName || 'Anonymous User',
+          rating: review.rating,
+          reviewText: review.comment,
+          helpfulVote: 0,
+          created_at: new Date(),
+          updated_at: new Date(),
+        });
+      }
+    } catch (error) {}
   };
 
   const hasUserVoted = async (reviewId: string): Promise<boolean> => {
@@ -120,7 +171,13 @@ export function ExtrasProvider({ children }: { children: ReactNode }) {
 
   return (
     <ExtrasContext.Provider
-      value={{ listComicReviews, markHelpful, hasUserVoted, uploadImage }}
+      value={{
+        listComicReviews,
+        markHelpful,
+        hasUserVoted,
+        uploadImage,
+        addOrUpdateReview,
+      }}
     >
       {children}
     </ExtrasContext.Provider>

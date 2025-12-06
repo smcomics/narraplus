@@ -1,4 +1,5 @@
 // components/navigation/CustomTabBar.tsx
+import { useMode } from '@/providers/ModeProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { DarkTheme } from '@/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,25 +13,29 @@ type ProtectedRoute =
   | 'account'
   | 'community'
   | 'library'
-  | 'notifications';
+  | 'notifications'
+  | 'watch';
 
 const CustomTabBar = () => {
   const { theme } = useTheme();
   const router = useRouter();
   const segments = useSegments();
   const insets = useSafeAreaInsets();
+  const { setMode, mode } = useMode();
 
   const currentRoute = segments[segments.length - 1] || 'home';
 
   const tabs = [
-    { name: 'home', title: 'Home', icon: 'home' },
+    { name: 'home', title: 'Flip', icon: 'book' },
+    { name: 'watch', title: 'Watch', icon: 'play' },
     { name: 'community', title: 'Community', icon: 'people' },
-    { name: 'library', title: 'Library', icon: 'library' },
-    { name: 'notifications', title: 'Notifications', icon: 'notifications' },
+    { name: 'library', title: 'Search', icon: 'search' },
     { name: 'account', title: 'Account', icon: 'person' },
   ];
 
   const navigateTo = (routeName: ProtectedRoute) => {
+    if (routeName === 'watch') setMode('watching');
+    if (routeName === 'home') setMode('reading');
     router.push(`/(protected)/${routeName}`);
   };
 

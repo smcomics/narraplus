@@ -1,4 +1,3 @@
-import { useCategory } from '@/providers/CategoryProvider';
 import { useProfile } from '@/providers/ProfileProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { ContentProgress } from '@/types/content.type';
@@ -14,13 +13,13 @@ const ProgressContentCard = ({
 }) => {
   const { theme } = useTheme();
   const { isPremium } = useProfile();
-  const { isReadingType } = useCategory();
   const content = contentsInProgress.content;
   const percentage = Math.round(
     (contentsInProgress.position / contentsInProgress.length) * 100
   );
 
   const noAccess = content?.package === 'premium' && !isPremium;
+  const isReadingType = contentsInProgress.mode === 'reading';
 
   return (
     <View style={styles.progressCard}>
