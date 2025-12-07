@@ -19,37 +19,83 @@ interface SearchBarProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onFocusChange?: (focused: boolean) => void;
-  onCategorySelect?: (categoryId: string | null) => void;
+  onFiltersChange?: (filters: FilterOptions) => void;
   placeholder?: string;
 }
+
+export interface FilterOptions {
+  categoryId?: string | null;
+  stat?: string | null;
+  genres?: string[];
+}
+
+// Predefined genres
+const GENRES = [
+  'mystery',
+  'romance',
+  'super-hero',
+  'sci-fic',
+  'adventure',
+  'fantasy',
+  'horror',
+  'action',
+];
+
+// Stat filter options
+const STAT_FILTERS = [
+  { id: 'popular', name: 'Most Popular', icon: 'trending-up' },
+  { id: 'new', name: 'New Releases', icon: 'time' },
+  { id: 'rating', name: 'Top Rated', icon: 'star' },
+];
 
 const SearchBar: React.FC<SearchBarProps> = ({
   searchQuery,
   onSearchChange,
   onFocusChange,
-  onCategorySelect,
+  onFiltersChange,
   placeholder = 'Search content, authors, tags...',
 }) => {
   const { theme } = useTheme();
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedStat, setSelectedStat] = useState<string | null>(null);
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
 
   const { categories } = useCategory();
 
-  const handleCategorySelect = (categoryId: string) => {
-    const newSelection = selectedCategory === categoryId ? null : categoryId;
-    setSelectedCategory(newSelection);
+  // Handle genre selection (multiple)
+  const handleGenreSelect = (genre: string) => {
+    setSelectedGenres((prev) =>
+      prev.includes(genre) ? prev.filter((g) => g !== genre) : [...prev, genre]
+    );
   };
 
+  // Apply all filters
   const applyFilter = () => {
-    onCategorySelect?.(selectedCategory);
+    const filters: FilterOptions = {
+      categoryId: selectedCategory,
+      stat: selectedStat,
+      genres: selectedGenres.length > 0 ? selectedGenres : undefined,
+    };
+    onFiltersChange?.(filters);
     setShowFilterModal(false);
   };
 
+  // Clear all filters
   const clearFilter = () => {
     setSelectedCategory(null);
-    onCategorySelect?.(null);
+    setSelectedStat(null);
+    setSelectedGenres([]);
+    onFiltersChange?.({
+      categoryId: null,
+      stat: null,
+      genres: [],
+    });
   };
+
+  // Check if any filter is active
+  const isFilterActive =
+    selectedCategory || selectedStat || selectedGenres.length > 0;
 
   const renderCategoryItem = ({ item }: { item: any }) => (
     <TouchableOpacity
@@ -60,7 +106,9 @@ const SearchBar: React.FC<SearchBarProps> = ({
           { backgroundColor: theme.colors.primary },
         ],
       ]}
-      onPress={() => handleCategorySelect(item.id)}
+      onPress={() =>
+        setSelectedCategory(selectedCategory === item.id ? null : item.id)
+      }
     >
       <View style={styles.categoryRadio}>
         {selectedCategory === item.id && (
@@ -81,6 +129,238 @@ const SearchBar: React.FC<SearchBarProps> = ({
         {item.name}
       </Text>
     </TouchableOpacity>
+  );
+
+  const renderStatFilter = ({ item }: { item: any }) => (
+    <TouchableOpacity
+      style={[
+        styles.statItem,
+        selectedStat === item.id && [
+          styles.selectedStatItem,
+          { backgroundColor: theme.colors.primary },
+        ],
+      ]}
+      onPress={() => setSelectedStat(selectedStat === item.id ? null : item.id)}
+    >
+      <Ionicons
+        name={item.icon}
+        size={16}
+        color={
+          selectedStat === item.id ? theme.colors.fillText : theme.colors.text
+        }
+        style={styles.statIcon}
+      />
+      <Text
+        style={[
+          styles.statName,
+          selectedStat === item.id && [
+            styles.selectedStatName,
+            { color: theme.colors.fillText },
+          ],
+        ]}
+      >
+        {item.name}
+      </Text>
+    </TouchableOpacity>
+  );
+
+  const renderGenreItem = (genre: string) => (
+    <TouchableOpacity
+      key={genre}
+      style={[
+        styles.genreItem,
+        selectedGenres.includes(genre) && [
+          styles.selectedGenreItem,
+          { backgroundColor: theme.colors.secondary || theme.colors.primary },
+        ],
+      ]}
+      onPress={() => handleGenreSelect(genre)}
+    >
+      <View style={styles.genreCheckbox}>
+        {selectedGenres.includes(genre) && (
+          <Ionicons name="checkmark" size={12} color="#FFFFFF" />
+        )}
+      </View>
+      <Text
+        style={[
+          styles.genreName,
+          selectedGenres.includes(genre) && [
+            styles.selectedGenreName,
+            { color: '#FFFFFF' },
+          ],
+        ]}
+      >
+        {genre.charAt(0).toUpperCase() + genre.slice(1).replace('-', ' ')}
+      </Text>
+    </TouchableOpacity>
+  );
+
+  // Main content for the modal (without nested ScrollView)
+  const renderModalContent = () => (
+    <>
+      {/* Modal Header */}
+      <View style={styles.modalHeader}>
+        <Text style={[styles.modalTitle, { color: theme.colors.text }]}>
+          Filter Content
+        </Text>
+        <TouchableOpacity onPress={() => setShowFilterModal(false)}>
+          <Ionicons name="close" size={24} color={theme.colors.text} />
+        </TouchableOpacity>
+      </View>
+
+      {/* Sort By Section */}
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+          Sort By
+        </Text>
+        <FlatList
+          data={STAT_FILTERS}
+          renderItem={renderStatFilter}
+          keyExtractor={(item) => item.id}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.statsList}
+        />
+      </View>
+
+      {/* Categories Section */}
+      {categories.length > 0 && (
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+            Categories
+          </Text>
+          <View style={styles.categoriesContainer}>
+            {categories.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                style={[
+                  styles.categoryItem,
+                  selectedCategory === item.id && [
+                    styles.selectedCategoryItem,
+                    { backgroundColor: theme.colors.primary },
+                  ],
+                ]}
+                onPress={() =>
+                  setSelectedCategory(
+                    selectedCategory === item.id ? null : item.id
+                  )
+                }
+              >
+                <View style={styles.categoryRadio}>
+                  {selectedCategory === item.id && (
+                    <View
+                      style={[
+                        styles.radioSelected,
+                        { backgroundColor: '#FFFFFF' },
+                      ]}
+                    />
+                  )}
+                </View>
+                <Text
+                  style={[
+                    styles.categoryName,
+                    selectedCategory === item.id && [
+                      styles.selectedCategoryName,
+                      { color: theme.colors.fillText },
+                    ],
+                  ]}
+                >
+                  {item.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      )}
+
+      {/* Genres Section */}
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+          Genres
+        </Text>
+        <Text
+          style={[
+            styles.sectionSubtitle,
+            { color: theme.colors.textSecondary },
+          ]}
+        >
+          Select one or more genres
+        </Text>
+        <View style={styles.genresGrid}>
+          {GENRES.map((genre) => renderGenreItem(genre))}
+        </View>
+      </View>
+
+      {/* Active Filters Summary */}
+      {(selectedCategory || selectedStat || selectedGenres.length > 0) && (
+        <View style={styles.activeFiltersSection}>
+          <Text
+            style={[styles.activeFiltersTitle, { color: theme.colors.text }]}
+          >
+            Active Filters
+          </Text>
+          <View style={styles.activeFiltersList}>
+            {selectedCategory && (
+              <View
+                style={[
+                  styles.activeFilterChip,
+                  { backgroundColor: theme.colors.primary + '20' },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.activeFilterText,
+                    { color: theme.colors.primary },
+                  ]}
+                >
+                  {categories.find((c) => c.id === selectedCategory)?.name}
+                </Text>
+              </View>
+            )}
+            {selectedStat && (
+              <View
+                style={[
+                  styles.activeFilterChip,
+                  { backgroundColor: theme.colors.primary + '20' },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.activeFilterText,
+                    { color: theme.colors.primary },
+                  ]}
+                >
+                  {STAT_FILTERS.find((s) => s.id === selectedStat)?.name}
+                </Text>
+              </View>
+            )}
+            {selectedGenres.map((genre) => (
+              <View
+                key={genre}
+                style={[
+                  styles.activeFilterChip,
+                  {
+                    backgroundColor: theme.colors.secondary + '20',
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.activeFilterText,
+                    {
+                      color: theme.colors.secondary || theme.colors.primary,
+                    },
+                  ]}
+                >
+                  {genre.charAt(0).toUpperCase() +
+                    genre.slice(1).replace('-', ' ')}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
+    </>
   );
 
   return (
@@ -113,12 +393,10 @@ const SearchBar: React.FC<SearchBarProps> = ({
             name="filter"
             size={20}
             color={
-              selectedCategory
-                ? theme.colors.primary
-                : theme.colors.textTertiary
+              isFilterActive ? theme.colors.primary : theme.colors.textTertiary
             }
           />
-          {selectedCategory && (
+          {isFilterActive && (
             <View
               style={[
                 styles.filterBadge,
@@ -142,7 +420,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
         ) : null}
       </GlassCard>
 
-      {/* Filter Modal */}
+      {/* Enhanced Filter Modal */}
       <Modal
         visible={showFilterModal}
         animationType="slide"
@@ -162,73 +440,50 @@ const SearchBar: React.FC<SearchBarProps> = ({
                   },
                 ]}
               >
-                {/* Modal Header */}
-                <View style={styles.modalHeader}>
-                  <Text
-                    style={[styles.modalTitle, { color: theme.colors.text }]}
-                  >
-                    Filter by Category
-                  </Text>
-                  <TouchableOpacity onPress={() => setShowFilterModal(false)}>
-                    <Ionicons
-                      name="close"
-                      size={24}
-                      color={theme.colors.text}
-                    />
-                  </TouchableOpacity>
-                </View>
-
-                {/* Categories List */}
                 <FlatList
-                  data={categories}
-                  renderItem={renderCategoryItem}
-                  keyExtractor={(item) => item.id}
-                  contentContainerStyle={styles.categoriesList}
-                  ListHeaderComponent={
-                    <Text
-                      style={[
-                        styles.categoriesHeader,
-                        { color: theme.colors.textSecondary },
-                      ]}
-                    >
-                      Select a category to filter
-                    </Text>
+                  data={[{}]} // Single item array
+                  renderItem={() => renderModalContent()}
+                  keyExtractor={() => 'modal-content'}
+                  showsVerticalScrollIndicator={false}
+                  contentContainerStyle={styles.modalScrollContent}
+                  ListFooterComponent={
+                    <View style={styles.modalFooter}>
+                      <TouchableOpacity
+                        style={[
+                          styles.clearButton,
+                          { backgroundColor: theme.colors.surface + '80' },
+                        ]}
+                        onPress={clearFilter}
+                      >
+                        <Text
+                          style={[
+                            styles.clearButtonText,
+                            { color: theme.colors.text },
+                          ]}
+                        >
+                          Clear Filter
+                        </Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[
+                          styles.applyButton,
+                          { backgroundColor: theme.colors.primary },
+                        ]}
+                        onPress={applyFilter}
+                      >
+                        <Text
+                          style={[
+                            styles.applyButtonText,
+                            { color: theme.colors.fillText || '#FFFFFF' },
+                          ]}
+                        >
+                          Apply Filters
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
                   }
                 />
-
-                {/* Modal Footer */}
-                <View style={styles.modalFooter}>
-                  <TouchableOpacity
-                    style={[
-                      styles.clearButton,
-                      { backgroundColor: theme.colors.surface + '80' },
-                    ]}
-                    onPress={clearFilter}
-                  >
-                    <Text
-                      style={[
-                        styles.clearButtonText,
-                        { color: theme.colors.text },
-                      ]}
-                    >
-                      Clear Filter
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={[
-                      styles.applyButton,
-                      { backgroundColor: theme.colors.primary },
-                    ]}
-                    onPress={applyFilter}
-                  >
-                    <Text
-                      style={[styles.applyButtonText, { color: '#FFFFFF' }]}
-                    >
-                      Apply Filter
-                    </Text>
-                  </TouchableOpacity>
-                </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -268,12 +523,6 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
   },
-  // clearButton: {
-  //   padding: 4,
-  // },
-  optionsIcon: {
-    opacity: 0.5,
-  },
 
   // Modal Styles
   modalOverlay: {
@@ -284,7 +533,10 @@ const styles = StyleSheet.create({
   modalContent: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    maxHeight: '80%',
+    maxHeight: '85%',
+  },
+  modalScrollContent: {
+    paddingBottom: 20,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -299,14 +551,58 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: 'Fredoka_600SemiBold',
   },
-  categoriesList: {
+
+  // Sections
+  section: {
     paddingHorizontal: 20,
     paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
   },
-  categoriesHeader: {
+  sectionTitle: {
+    fontSize: 16,
+    fontFamily: 'Fredoka_600SemiBold',
+    marginBottom: 12,
+  },
+  sectionSubtitle: {
     fontSize: 14,
     fontFamily: 'Fredoka_400Regular',
-    marginBottom: 16,
+    marginBottom: 12,
+  },
+
+  // Stats Filters
+  statsList: {
+    gap: 12,
+    paddingRight: 20,
+  },
+  statItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+    gap: 8,
+  },
+  selectedStatItem: {
+    borderColor: 'transparent',
+  },
+  statIcon: {
+    marginRight: 4,
+  },
+  statName: {
+    fontSize: 14,
+    fontFamily: 'Fredoka_500Medium',
+    color: '#FFFFFF',
+  },
+  selectedStatName: {
+    fontFamily: 'Fredoka_600SemiBold',
+  },
+
+  // Categories
+  categoriesContainer: {
+    gap: 8,
   },
   categoryItem: {
     flexDirection: 'row',
@@ -314,7 +610,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 12,
-    marginBottom: 8,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.1)',
   },
@@ -344,6 +639,71 @@ const styles = StyleSheet.create({
   selectedCategoryName: {
     fontFamily: 'Fredoka_600SemiBold',
   },
+
+  // Genres
+  genresGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  genreItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+    marginBottom: 8,
+  },
+  selectedGenreItem: {
+    borderColor: 'transparent',
+  },
+  genreCheckbox: {
+    width: 16,
+    height: 16,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+    marginRight: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  genreName: {
+    fontSize: 14,
+    fontFamily: 'Fredoka_500Medium',
+    color: '#FFFFFF',
+  },
+  selectedGenreName: {
+    fontFamily: 'Fredoka_600SemiBold',
+  },
+
+  // Active Filters
+  activeFiltersSection: {
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+  },
+  activeFiltersTitle: {
+    fontSize: 16,
+    fontFamily: 'Fredoka_600SemiBold',
+    marginBottom: 12,
+  },
+  activeFiltersList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  activeFilterChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  activeFilterText: {
+    fontSize: 12,
+    fontFamily: 'Fredoka_500Medium',
+  },
+
+  // Footer
   modalFooter: {
     flexDirection: 'row',
     paddingHorizontal: 20,
@@ -355,7 +715,7 @@ const styles = StyleSheet.create({
   clearButton: {
     flex: 1,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: DarkTheme.radius.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -366,7 +726,7 @@ const styles = StyleSheet.create({
   applyButton: {
     flex: 2,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: DarkTheme.radius.button,
     alignItems: 'center',
     justifyContent: 'center',
   },

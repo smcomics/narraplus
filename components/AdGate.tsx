@@ -186,7 +186,7 @@ const AdGate: React.FC<AdGateProps> = ({
 
                 {showSkipOption && (
                   <Button
-                    title={`Skip Ad (${skipAdCost} SM Coins)`}
+                    title={`Skip Ad (${skipAdCost} Narra Coins)`}
                     onPress={handleSkipWithCoin}
                     variant="secondary"
                     size="small"
@@ -207,7 +207,7 @@ const AdGate: React.FC<AdGateProps> = ({
                   Not enough coins? Earn some now!
                 </Text>
                 <Button
-                  title="Earn SM Coins"
+                  title="Earn Narra Coins"
                   onPress={handleEarnCoins}
                   variant="outline"
                   size="small"
@@ -224,7 +224,7 @@ const AdGate: React.FC<AdGateProps> = ({
               color={theme.colors.textTertiary}
             />
             <Text style={[styles.note, { color: theme.colors.textTertiary }]}>
-              Your current balance: {userCoins} SM Coins
+              Your current balance: {userCoins} Narra Coins
             </Text>
           </View>
         </GlassCard>

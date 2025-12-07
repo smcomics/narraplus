@@ -73,7 +73,7 @@ const ProfileHeader = () => {
               { backgroundColor: theme.colors.primary },
             ]}
           >
-            <Ionicons name="flame" size={16} color="#FFFFFF" />
+            <Ionicons name="flame" size={16} color={theme.colors.fillText} />
           </View>
           <View style={styles.streakInfo}>
             <Text style={[styles.streakNumber, { color: theme.colors.text }]}>

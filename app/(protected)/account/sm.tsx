@@ -95,7 +95,7 @@ export default function SMComicScreen() {
     <BackgroundWrapper variant="withCircles" paddingBottom={0}>
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <Back
-          title="SM Comic Wallet"
+          title="Narraplus Wallet"
           subtitle="Your digital currency for premium experiences"
         />
 
@@ -114,7 +114,7 @@ export default function SMComicScreen() {
                 Available Balance
               </Text>
               <Text style={[styles.balanceAmount, { color: '#FFD700' }]}>
-                {profile?.coins.toLocaleString()} SM Coins
+                {profile?.coins.toLocaleString()} Narra Coins
               </Text>
             </View>
           </View>
@@ -192,7 +192,7 @@ export default function SMComicScreen() {
               { color: theme.colors.textSecondary },
             ]}
           >
-            Unlock basic premium features with your SM Coins
+            Unlock basic premium features with your Narra Coins
           </Text>
 
           <View style={styles.subscriptionFooter}>
@@ -305,7 +305,7 @@ export default function SMComicScreen() {
           <View style={styles.valueContent}>
             <Ionicons name="trophy" size={40} color={theme.colors.primary} />
             <Text style={[styles.valueTitle, { color: theme.colors.text }]}>
-              Why SM Coins?
+              Why Narra Coins?
             </Text>
             <Text
               style={[
@@ -313,9 +313,9 @@ export default function SMComicScreen() {
                 { color: theme.colors.textSecondary },
               ]}
             >
-              SM Coins give you access to premium features, exclusive content,
-              and special rewards. Earn them through daily activities and use
-              them to enhance your reading experience.
+              Narra Coins give you access to premium features, exclusive
+              content, and special rewards. Earn them through daily activities
+              and use them to enhance your reading experience.
             </Text>
           </View>
         </GlassCard>

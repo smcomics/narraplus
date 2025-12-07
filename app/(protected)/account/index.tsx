@@ -31,9 +31,11 @@ import {
 const menuItems = [
   {
     key: 'coins',
-    title: 'SM Coins',
+    title: 'Narra Coins',
     subtext: 'Earn coins as you read and watch animations',
-    icon: <FontAwesome5 name="coins" size={20} color={'#A759A2'} />,
+    icon: (
+      <FontAwesome5 name="coins" size={20} color={DarkTheme.colors.primary} />
+    ),
     navigation: 'sm',
   },
   {
@@ -243,7 +245,7 @@ export default function AccountScreen() {
           </View>
         </GlassCard>
 
-        {/* SM Coin Section */}
+        {/* Narra Coin Section */}
         <GlassCard variant="elevated" style={styles.coinsCard}>
           <View style={styles.coinsContent}>
             <View style={styles.coinsInfo}>
@@ -262,7 +264,7 @@ export default function AccountScreen() {
                     { color: theme.colors.textSecondary },
                   ]}
                 >
-                  SM Coins Balance
+                  Narra Coins Balance
                 </Text>
                 <Text
                   style={[styles.coinsAmount, { color: theme.colors.text }]}
@@ -378,7 +380,7 @@ const About = () => {
           textAlign: 'justify',
           fontFamily: DarkTheme.typography.fonts.medium,
         }}
-      >{`Narraplus is the first brand of SM . A comic brand from Africa that tells African inspired stories, preserve and give them value through comics and animation. Established in 2020. We focus on telling our own stories inspired by the futuristic aspirations of an African child, the realities of our present age and historical tales of Africa. We believe the African stories are significant and we tell them in the most authentic ways using comics and animation. #staytunedtoSM It is an objective of the company to inspire young creatives and motivate adults to take their arts to the next level. And for this, Sign Musea created a comic conference/concert with the goal of bringing the Afro Geeks and pop culture to as many communities as possible. This conference is tagged “THE GEEK INVASION” The first Geek Invasion was carried out in Magboro town of Lagos state. Its purpose to sensitize, empower African Crafts was achieved with over a hundred creatives in attendance.`}</Text>
+      >{`Narraplus is the first brand of Narra . A comic brand from Africa that tells African inspired stories, preserve and give them value through comics and animation. Established in 2020. We focus on telling our own stories inspired by the futuristic aspirations of an African child, the realities of our present age and historical tales of Africa. We believe the African stories are significant and we tell them in the most authentic ways using comics and animation. #staytunedtoSM It is an objective of the company to inspire young creatives and motivate adults to take their arts to the next level. And for this, Sign Musea created a comic conference/concert with the goal of bringing the Afro Geeks and pop culture to as many communities as possible. This conference is tagged “THE GEEK INVASION” The first Geek Invasion was carried out in Magboro town of Lagos state. Its purpose to sensitize, empower African Crafts was achieved with over a hundred creatives in attendance.`}</Text>
       <View style={{ alignItems: 'center', paddingBottom: 50 }}>
         <Text style={{ color: 'red', marginTop: 40 }}>Narraplus Nigeria</Text>
         <View
@@ -496,7 +498,7 @@ const styles = StyleSheet.create({
     borderRadius: DarkTheme.radius.button,
   },
   earnButtonText: {
-    color: '#FFFFFF',
+    color: DarkTheme.colors.fillText,
     fontFamily: DarkTheme.typography.fonts.medium,
     fontSize: DarkTheme.typography.sizes.small,
   },

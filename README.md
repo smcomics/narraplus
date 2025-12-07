@@ -1,6 +1,6 @@
-# SM Comics - Mobile Application
+# Narraplus Comics - Mobile Application
 
-SM Comics is a mobile application designed to provide users with a seamless experience exploring comics and animations in one spot. It combines a visually appealing interface with robust features like user authentication, animated onboarding, content browsing, and community engagement through comments and likes. Built using **React Native** and **Firebase**, this app ensures smooth performance and secure data handling.
+Narraplus Comics is a mobile application designed to provide users with a seamless experience exploring comics and animations in one spot. It combines a visually appealing interface with robust features like user authentication, animated onboarding, content browsing, and community engagement through comments and likes. Built using **React Native** and **Firebase**, this app ensures smooth performance and secure data handling.
 
 ## Key Features
 

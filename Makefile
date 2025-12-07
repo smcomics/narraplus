@@ -1,4 +1,4 @@
-# Makefile for SM Comics (Expo + EAS)
+# Makefile for Narraplus Comics (Expo + EAS)
 
 # Variables
 PLATFORM ?= android   # default: all platforms

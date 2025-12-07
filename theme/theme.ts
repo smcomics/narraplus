@@ -3,24 +3,26 @@ import { StatusBar } from 'react-native';
 
 export const DarkTheme: Theme = {
   colors: {
-    primary: '#3c0009',
-    primaryLight: '#5c0013', // Medium burgundy
-    primaryDark: '#1a0004', // Very dark burgundy
-    secondary: '#8d021f', // Deep red that complements burgundy
+    // primary: '#3c0009',
+    primary: '#e7b70a',
+    fillText: '#000000',
+    primaryLight: '#5c0013',
+    primaryDark: '#1a0004',
+    secondary: '#3c0009',
     background: '#000000',
-    surface: 'rgba(40, 0, 8, 0.8)', // Burgundy tinted surface
-    surfaceVariant: '#1a0a0d', // Dark burgundy variant
-    error: '#dc2626', // Bright red that works with burgundy
+    surface: 'rgba(40, 0, 8, 0.8)',
+    surfaceVariant: '#1a0a0d',
+    error: '#dc2626',
     text: '#FFFFFF',
     textSecondary: '#CCCCCC',
     textTertiary: '#888888',
     onPrimary: '#FFFFFF',
     onBackground: '#FFFFFF',
     onSurface: '#FFFFFF',
-    success: '#16a34a', // Green that stands out
-    warning: '#f59e0b', // Amber warning
-    info: '#3b82f6', // Blue that provides contrast
-    disabled: '#6b7280', // Gray that works with dark theme
+    success: '#16a34a',
+    warning: '#f59e0b',
+    info: '#3b82f6',
+    disabled: '#6b7280',
   },
   spacing: {
     xs: 4,

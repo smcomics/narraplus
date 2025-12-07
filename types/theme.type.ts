@@ -1,6 +1,7 @@
 export interface Theme {
   colors: {
     primary: string;
+    fillText: string;
     primaryLight: string;
     primaryDark: string;
     secondary: string;

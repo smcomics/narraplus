@@ -107,7 +107,6 @@ export const Button: React.FC<ButtonProps> = ({
       alignItems: 'center',
       overflow: 'hidden',
       position: 'relative',
-      // Add flex: 1 to make button expand by default
       flex: 1,
     };
 
@@ -188,8 +187,9 @@ export const Button: React.FC<ButtonProps> = ({
 
     switch (variant) {
       case 'primary':
+        return { ...baseStyle, color: theme.colors.fillText };
       case 'secondary':
-        return { ...baseStyle, color: theme.colors.onPrimary };
+        return { ...baseStyle, color: theme.colors.onSurface };
       case 'outline':
       case 'text':
         return { ...baseStyle, color: theme.colors.primary };
@@ -213,9 +213,8 @@ export const Button: React.FC<ButtonProps> = ({
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
   };
 
-  // Create animated style for the wrapper
   const animatedWrapperStyle = {
-    flex: fullWidth ? undefined : 1, // Only use flex when not fullWidth
+    flex: fullWidth ? undefined : 1,
     transform: [{ scale: loading ? pulse : scale }] as any,
   };
 

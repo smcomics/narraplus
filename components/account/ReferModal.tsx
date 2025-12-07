@@ -49,11 +49,11 @@ const ReferralModal = () => {
       </View>
 
       {/* Title */}
-      <Text style={styles.title}>Earn 10 SM coins per referral</Text>
+      <Text style={styles.title}>Earn 10 Narra coins per referral</Text>
 
       {/* Description */}
       <Text style={styles.description}>
-        Invite friends to join and earn rewards effortlessly. Get 10 SM coins
+        Invite friends to join and earn rewards effortlessly. Get 10 Narra coins
         for each successful referral and grow your wallet with every new friend!
       </Text>
       <Text style={styles.description}>

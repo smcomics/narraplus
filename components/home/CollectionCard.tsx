@@ -23,7 +23,7 @@ const CollectionCard = ({ collection }: { collection: Collection }) => {
               { color: theme.colors.textSecondary },
             ]}
           >
-            {collection?.count} comics
+            {collection?.count} content
           </Text>
           <View style={styles.genreContainer}>
             {collection?.genre?.slice(0, 2)?.map((genre, index) => (

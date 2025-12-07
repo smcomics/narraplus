@@ -26,6 +26,12 @@ const COLLECTIONS_TABLE = 'collections';
 const USERS_TABLE = 'users';
 const CONTENT_PROGRESS_TABLE = 'contentProgress';
 
+export interface FilterOptions {
+  categoryId?: string | null;
+  stat?: string | null;
+  genres?: string[];
+}
+
 export interface ContentContextType {
   // 🔥 separated by mode
   latestReadingContents: Content[];
@@ -56,12 +62,14 @@ export interface ContentContextType {
     reading: boolean;
     watching: boolean;
     search: boolean;
+    filter: boolean;
   };
 
   fetchContentsByCollection: (collectionId: string) => Promise<Content[]>;
   fetchContentById: (contentId: string) => Promise<Content | null>;
   fetchCollectionById: (collectionId: string) => Promise<Collection | null>;
   fetchContentsByCategory: (categoryId: string) => Promise<Content[]>;
+  fetchContentsByFilter: (filters: FilterOptions) => Promise<Content[]>;
 
   // Search methods
   searchContents: (query: string) => Promise<void>;
@@ -107,8 +115,10 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
     reading: true,
     watching: true,
     search: false,
+    filter: false,
   });
 
+  // Search function
   const searchContents = async (search: string) => {
     if (!search.trim()) {
       clearSearchResults();
@@ -164,12 +174,74 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  // New: Fetch contents by multiple filters
+  const fetchContentsByFilter = async (
+    filters: FilterOptions
+  ): Promise<Content[]> => {
+    setLoading((prev) => ({ ...prev, filter: true }));
+
+    try {
+      // Start with base query
+      const conditions: any[] = [where('status', '==', 'published')];
+
+      // Add category filter
+      if (filters.categoryId) {
+        conditions.push(where('categoryId', '==', filters.categoryId));
+      }
+
+      // Add genre filter (multiple genres - array-contains-any for OR logic)
+      if (filters.genres && filters.genres.length > 0) {
+        // Assuming you have a 'genres' array field in your content documents
+        conditions.push(where('genres', 'array-contains-any', filters.genres));
+      }
+
+      // Create query with current conditions
+      const q = query(
+        collection(firestore, CONTENTS_TABLE),
+        ...conditions,
+        limit(50) // Increased limit for filters
+      );
+
+      const snapshot = await getDocs(q);
+      let results = snapshot.docs.map(
+        (doc) => ({ id: doc.id, ...doc.data() } as Content)
+      );
+
+      // Apply stat sorting locally (since Firestore doesn't support multiple orderBy with filters)
+      if (filters.stat) {
+        results.sort((a, b) => {
+          switch (filters.stat) {
+            case 'popular':
+              return (b.totalViews || 0) - (a.totalViews || 0);
+            case 'new':
+              // Assuming you have an uploadedAt timestamp
+              const bTime = b.uploadedAt?.toMillis() || 0;
+              const aTime = a.uploadedAt?.toMillis() || 0;
+              return bTime - aTime;
+            case 'rating':
+              return (b.rating || 0) - (a.rating || 0);
+            default:
+              return 0;
+          }
+        });
+      }
+
+      return results;
+    } catch (error) {
+      console.error('Error fetching filtered contents:', error);
+      return [];
+    } finally {
+      setLoading((prev) => ({ ...prev, filter: false }));
+    }
+  };
+
   const clearSearchResults = () => {
     setSearchResults([]);
     setIsSearching(false);
     setSearchError(null);
   };
 
+  // Existing subscribe functions remain the same...
   const subscribeLatest = (type: 'reading' | 'watching') => {
     const q = query(
       collection(firestore, CONTENTS_TABLE),
@@ -377,6 +449,7 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         fetchContentById,
         fetchContentsByCollection,
         fetchContentsByCategory,
+        fetchContentsByFilter,
 
         // Search methods
         searchContents,

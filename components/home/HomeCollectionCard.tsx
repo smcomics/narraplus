@@ -50,7 +50,10 @@ const CollectionCard = ({ collection }: { collection: Collection }) => {
 
         <View style={styles.collectionContent}>
           <Text
-            style={[styles.collectionTitle, { color: theme.colors.text }]}
+            style={[
+              styles.collectionTitle,
+              { color: theme.colors.text, textTransform: 'capitalize' },
+            ]}
             numberOfLines={1}
             ellipsizeMode="tail"
           >

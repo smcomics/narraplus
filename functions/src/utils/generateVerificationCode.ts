@@ -34,7 +34,7 @@ export const generateVerificationCode = functions.https.onCall(
         .add({
           to: email,
           message: {
-            subject: 'Verify Your Email - SM Comics',
+            subject: 'Verify Your Email - Narraplus Comics',
             html: `
             <h2>Email Verification</h2>
             <p>Your verification code is: <strong>${code}</strong></p>
@@ -43,7 +43,7 @@ export const generateVerificationCode = functions.https.onCall(
             <br>
             <p>If you didn't request this, please ignore this email.</p>
             <br>
-            <p>Best regards,<br>SM Comics Team</p>
+            <p>Best regards,<br>Narraplus Comics Team</p>
           `,
           },
         });

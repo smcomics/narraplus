@@ -1,6 +1,6 @@
 import ContentCard from '@/components/cards/ContentCard';
 import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
-import SearchBar from '@/components/library/SearchBar';
+import SearchBar, { FilterOptions } from '@/components/library/SearchBar';
 import Loading from '@/components/ui/Loading';
 import { useCategory } from '@/providers/CategoryProvider';
 import { useContent } from '@/providers/ContentProvider';
@@ -24,25 +24,23 @@ const SearchScreen = () => {
     searchContents,
     searchResults,
     clearSearchResults,
-    fetchContentsByCategory,
+    fetchContentsByFilter,
   } = useContent();
 
   const { categories } = useCategory();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [_, setIsSearching] = useState(false);
-  const [categoryResults, setCategoryResults] = useState<Content[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [selectedCategoryName, setSelectedCategoryName] = useState<string>('');
-  const [loadingCategory, setLoadingCategory] = useState(false);
+  const [filterResults, setFilterResults] = useState<Content[]>([]);
+  const [activeFilters, setActiveFilters] = useState<FilterOptions>({});
+  const [loadingFilters, setLoadingFilters] = useState(false);
 
   const handleSearch = async (query: string) => {
     setSearchQuery(query);
 
-    if (selectedCategory && query.trim()) {
-      setSelectedCategory(null);
-      setSelectedCategoryName('');
-      setCategoryResults([]);
+    if (Object.keys(activeFilters).length > 0 && query.trim()) {
+      setActiveFilters({});
+      setFilterResults([]);
     }
 
     if (query.trim() === '') {
@@ -54,57 +52,81 @@ const SearchScreen = () => {
     }
   };
 
-  const handleCategoryFilter = async (categoryId: string | null) => {
+  const handleFiltersChange = async (filters: FilterOptions) => {
     setSearchQuery('');
     clearSearchResults();
-    setCategoryResults([]);
+    setFilterResults([]);
     setIsSearching(false);
 
-    if (categoryId) {
-      setLoadingCategory(true);
-      try {
-        const category = categories.find((cat) => cat.id === categoryId);
-        setSelectedCategory(categoryId);
-        setSelectedCategoryName(category?.name || '');
+    setActiveFilters(filters);
 
-        // Fetch content for this category
-        const response = await fetchContentsByCategory(categoryId);
-        setCategoryResults(response);
+    const hasFilters =
+      filters.categoryId ||
+      filters.stat ||
+      (filters.genres && filters.genres.length > 0);
+
+    if (hasFilters) {
+      setLoadingFilters(true);
+      try {
+        const response = await fetchContentsByFilter(filters);
+        setFilterResults(response);
       } catch (error) {
-        console.error('Error fetching category content:', error);
+        console.error('Error fetching filtered content:', error);
       } finally {
-        setLoadingCategory(false);
+        setLoadingFilters(false);
       }
     } else {
-      setSelectedCategory(null);
-      setSelectedCategoryName('');
-      setCategoryResults([]);
+      setFilterResults([]);
     }
   };
 
   const clearFilters = () => {
-    setSelectedCategory(null);
-    setSelectedCategoryName('');
-    setCategoryResults([]);
+    setActiveFilters({});
+    setFilterResults([]);
     setSearchQuery('');
     clearSearchResults();
   };
 
   const getDisplayData = () => {
-    if (selectedCategory) {
-      return categoryResults;
+    if (Object.keys(activeFilters).length > 0) {
+      return filterResults;
     }
     return searchResults;
   };
 
   const getResultsTitle = () => {
-    if (selectedCategory) {
-      return `${selectedCategoryName} (${categoryResults.length})`;
+    if (Object.keys(activeFilters).length > 0) {
+      const filterCount = filterResults.length;
+      let title = 'Filtered Results';
+
+      if (activeFilters.stat) {
+        title = `${getStatName(activeFilters.stat)} (${filterCount})`;
+      } else if (activeFilters.categoryId) {
+        const category = categories.find(
+          (c) => c.id === activeFilters.categoryId
+        );
+        title = `${category?.name || 'Category'} (${filterCount})`;
+      }
+
+      return title;
     }
     if (searchQuery) {
       return `Search Results (${searchResults.length})`;
     }
     return '';
+  };
+
+  const getStatName = (statId: string) => {
+    switch (statId) {
+      case 'popular':
+        return 'Most Popular';
+      case 'new':
+        return 'New Releases';
+      case 'rating':
+        return 'Top Rated';
+      default:
+        return '';
+    }
   };
 
   const renderContentItem = useCallback(
@@ -114,31 +136,150 @@ const SearchScreen = () => {
     []
   );
 
+  const renderActiveFilters = () => {
+    if (Object.keys(activeFilters).length === 0) return null;
+
+    return (
+      <View style={styles.activeFiltersContainer}>
+        <View style={styles.activeFiltersList}>
+          {activeFilters.categoryId && (
+            <View
+              style={[
+                styles.activeFilterChip,
+                { backgroundColor: theme.colors.primary + '20' },
+              ]}
+            >
+              <Ionicons name="folder" size={12} color={theme.colors.primary} />
+              <Text
+                style={[
+                  styles.activeFilterText,
+                  { color: theme.colors.primary },
+                ]}
+              >
+                {
+                  categories.find((c) => c.id === activeFilters.categoryId)
+                    ?.name
+                }
+              </Text>
+              <TouchableOpacity
+                onPress={() =>
+                  handleFiltersChange({ ...activeFilters, categoryId: null })
+                }
+              >
+                <Ionicons name="close" size={12} color={theme.colors.primary} />
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {activeFilters.stat && (
+            <View
+              style={[
+                styles.activeFilterChip,
+                { backgroundColor: theme.colors.primary + '20' },
+              ]}
+            >
+              <Ionicons name="filter" size={12} color={theme.colors.primary} />
+              <Text
+                style={[
+                  styles.activeFilterText,
+                  { color: theme.colors.primary },
+                ]}
+              >
+                {getStatName(activeFilters.stat)}
+              </Text>
+              <TouchableOpacity
+                onPress={() =>
+                  handleFiltersChange({ ...activeFilters, stat: null })
+                }
+              >
+                <Ionicons name="close" size={12} color={theme.colors.primary} />
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {activeFilters.genres?.map((genre) => (
+            <View
+              key={genre}
+              style={[
+                styles.activeFilterChip,
+                { backgroundColor: theme.colors.secondary + '20' },
+              ]}
+            >
+              <Ionicons
+                name="pricetag"
+                size={12}
+                color={theme.colors.secondary || theme.colors.primary}
+              />
+              <Text
+                style={[
+                  styles.activeFilterText,
+                  { color: theme.colors.secondary || theme.colors.primary },
+                ]}
+              >
+                {genre.charAt(0).toUpperCase() +
+                  genre.slice(1).replace('-', ' ')}
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  const newGenres = activeFilters.genres?.filter(
+                    (g) => g !== genre
+                  );
+                  handleFiltersChange({ ...activeFilters, genres: newGenres });
+                }}
+              >
+                <Ionicons
+                  name="close"
+                  size={12}
+                  color={theme.colors.secondary || theme.colors.primary}
+                />
+              </TouchableOpacity>
+            </View>
+          ))}
+
+          <TouchableOpacity
+            style={[
+              styles.clearAllButton,
+              { backgroundColor: theme.colors.error + '20' },
+            ]}
+            onPress={clearFilters}
+          >
+            <Text style={[styles.clearAllText, { color: theme.colors.error }]}>
+              Clear All
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
   const renderEmptyState = () => {
-    if ((loading.search || loadingCategory) && !getDisplayData().length) {
+    const displayData = getDisplayData();
+    const isFilterMode = Object.keys(activeFilters).length > 0;
+    const isLoading =
+      (loading.search || loadingFilters) && displayData.length === 0;
+
+    if (isLoading) {
       return (
         <View style={styles.emptyState}>
           <Loading />
           <Text style={[styles.loadingText, { color: theme.colors.text }]}>
-            {selectedCategory
-              ? `Loading ${selectedCategoryName}...`
-              : 'Searching...'}
+            {isFilterMode ? 'Loading filtered content...' : 'Searching...'}
           </Text>
         </View>
       );
     }
 
-    if (selectedCategory && categoryResults.length === 0 && !loadingCategory) {
+    if (isFilterMode && filterResults.length === 0) {
       return (
         <View style={styles.emptyState}>
           <Ionicons
-            name="folder-outline"
+            name="filter-outline"
             size={80}
             color={theme.colors.textTertiary}
             style={styles.emptyStateIcon}
           />
           <Text style={[styles.emptyStateTitle, { color: theme.colors.text }]}>
-            No content in {selectedCategoryName}
+            No matching content
           </Text>
           <Text
             style={[
@@ -146,7 +287,8 @@ const SearchScreen = () => {
               { color: theme.colors.textSecondary },
             ]}
           >
-            There's no content available in this category yet.
+            No content matches your current filters. Try adjusting your
+            criteria.
           </Text>
           <TouchableOpacity
             style={[
@@ -156,14 +298,14 @@ const SearchScreen = () => {
             onPress={clearFilters}
           >
             <Text style={[styles.clearFilterText, { color: '#FFFFFF' }]}>
-              Browse All Categories
+              Clear Filters
             </Text>
           </TouchableOpacity>
         </View>
       );
     }
 
-    if (searchQuery && searchResults.length === 0 && !loading.search) {
+    if (searchQuery && searchResults.length === 0) {
       return (
         <View style={styles.emptyState}>
           <Ionicons
@@ -181,7 +323,7 @@ const SearchScreen = () => {
               { color: theme.colors.textSecondary },
             ]}
           >
-            {`No matches for "${searchQuery}". Try different keywords or browse by category.`}
+            {`No matches for "${searchQuery}". Try different keywords or use filters.`}
           </Text>
         </View>
       );
@@ -203,7 +345,7 @@ const SearchScreen = () => {
           style={[styles.emptyStateText, { color: theme.colors.textSecondary }]}
         >
           Search for content by title or author, or use the filter icon to
-          browse by category.
+          browse with advanced filters.
         </Text>
         <View style={styles.emptyStateHint}>
           <Ionicons name="search" size={16} color={theme.colors.textTertiary} />
@@ -224,7 +366,7 @@ const SearchScreen = () => {
               { color: theme.colors.textTertiary },
             ]}
           >
-            Tap filter icon to browse by category
+            Tap filter icon for different options
           </Text>
         </View>
       </View>
@@ -240,7 +382,7 @@ const SearchScreen = () => {
         searchQuery={searchQuery}
         onSearchChange={handleSearch}
         placeholder="Search by title and author"
-        onCategorySelect={handleCategoryFilter}
+        onFiltersChange={handleFiltersChange}
       />
 
       {hasResults ? (
@@ -250,6 +392,7 @@ const SearchScreen = () => {
               {getResultsTitle()}
             </Text>
           </View>
+          {renderActiveFilters()}
           <FlatList
             data={displayData}
             renderItem={renderContentItem}
@@ -258,8 +401,13 @@ const SearchScreen = () => {
             columnWrapperStyle={styles.gridContainer}
             contentContainerStyle={styles.gridContent}
             showsVerticalScrollIndicator={false}
+            nestedScrollEnabled
             ListHeaderComponent={
-              <View style={{ height: selectedCategory ? 8 : 16 }} />
+              <View
+                style={{
+                  height: Object.keys(activeFilters).length > 0 ? 8 : 16,
+                }}
+              />
             }
           />
         </View>
@@ -277,38 +425,40 @@ const SearchScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  activeFilterContainer: {
-    paddingHorizontal: 16,
-    marginTop: 12,
-    marginBottom: 8,
+  activeFiltersContainer: {
+    paddingHorizontal: DarkTheme.padding.appPadding,
+    marginTop: 8,
+    marginBottom: 12,
   },
-  activeFilterButton: {
+  activeFiltersList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    alignItems: 'center',
+  },
+  activeFilterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-    gap: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 16,
+    gap: 6,
   },
   activeFilterText: {
-    fontSize: 14,
-    fontFamily: 'Fredoka_600SemiBold',
-    flex: 1,
+    fontSize: 12,
+    fontFamily: 'Fredoka_500Medium',
   },
-  clearFilterButton: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginTop: 20,
+  clearAllButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
   },
-  clearFilterText: {
-    fontSize: 14,
+  clearAllText: {
+    fontSize: 12,
     fontFamily: 'Fredoka_600SemiBold',
   },
   resultsContainer: {
     flex: 1,
-    paddingTop: 16,
   },
   resultsHeader: {
     paddingHorizontal: DarkTheme.padding.appPadding,
@@ -369,6 +519,16 @@ const styles = StyleSheet.create({
     marginTop: 16,
     fontSize: 16,
     fontFamily: 'Fredoka_500Medium',
+  },
+  clearFilterButton: {
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginTop: 20,
+  },
+  clearFilterText: {
+    fontSize: 14,
+    fontFamily: 'Fredoka_600SemiBold',
   },
 });
 

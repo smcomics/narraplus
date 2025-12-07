@@ -5,7 +5,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { DarkTheme } from '@/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 
 export default function StreakModal() {
   const {
@@ -68,7 +68,7 @@ export default function StreakModal() {
           <View style={styles.rewardSection}>
             <Ionicons name="star" size={20} color={theme.colors.warning} />
             <Text style={[styles.rewardText, { color: theme.colors.text }]}>
-              Claim your daily 5 SM Coins reward!
+              Claim your daily 5 Narra Coins reward!
             </Text>
           </View>
 
@@ -83,19 +83,15 @@ export default function StreakModal() {
                   size="small"
                   icon="star"
                 />
-                <TouchableOpacity
+                <Button
+                  title="Maybe later"
                   onPress={closeStreakModal}
-                  style={styles.laterButton}
-                >
-                  <Text
-                    style={[
-                      styles.laterText,
-                      { color: theme.colors.textSecondary },
-                    ]}
-                  >
-                    Maybe later
-                  </Text>
-                </TouchableOpacity>
+                  variant="text"
+                  size="small"
+                  style={{
+                    marginVertical: 20,
+                  }}
+                />
               </>
             ) : (
               <Button
@@ -151,7 +147,6 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: '100%',
-    maxWidth: 400,
     padding: DarkTheme.padding.glass,
     alignItems: 'center',
     gap: DarkTheme.gap,

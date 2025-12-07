@@ -145,7 +145,7 @@ export default function SignupScreen() {
               <Text
                 style={[styles.subtitle, { color: theme.colors.textSecondary }]}
               >
-                Join the SM Comics community
+                Join the Narraplus community
               </Text>
             </View>
 

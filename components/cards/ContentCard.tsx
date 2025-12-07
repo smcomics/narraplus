@@ -55,7 +55,7 @@ const ContentCard = ({
           <View
             style={[styles.badge, { backgroundColor: theme.colors.primary }]}
           >
-            <Text style={[styles.badgeText, { color: theme.colors.onPrimary }]}>
+            <Text style={[styles.badgeText, { color: theme.colors.fillText }]}>
               #{content?.collectionNum}
             </Text>
           </View>
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   premiumText: {
-    color: '#FFFFFF',
+    color: DarkTheme.colors.fillText,
     fontSize: 9,
     fontFamily: 'Fredoka_600SemiBold',
   },

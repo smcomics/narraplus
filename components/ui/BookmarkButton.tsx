@@ -25,7 +25,7 @@ const BookmarkButton = ({ content }: { content: Content }) => {
         styles.bookmarkButton,
         {
           backgroundColor: bookmarked
-            ? theme.colors.background
+            ? theme.colors.primary
             : theme.colors.surface + 'CC',
         },
       ]}
@@ -34,7 +34,7 @@ const BookmarkButton = ({ content }: { content: Content }) => {
       <Ionicons
         name={bookmarked ? 'bookmark' : 'bookmark-outline'}
         size={20}
-        color={bookmarked ? theme.colors.onSurface : theme.colors.text}
+        color={bookmarked ? theme.colors.fillText : theme.colors.text}
       />
     </TouchableOpacity>
   );

@@ -66,7 +66,7 @@ const GetSmCoinButton = (): JSX.Element => {
   if (!loaded) {
     return (
       <Button
-        title="Get free SM Coins"
+        title="Get free Narra Coins"
         variant="secondary"
         size="small"
         disabled={true}
@@ -77,7 +77,7 @@ const GetSmCoinButton = (): JSX.Element => {
 
   return (
     <Button
-      title="Get free SM Coins"
+      title="Get free Narra Coins"
       variant="secondary"
       onPress={() => {
         rewardedAd?.show();
