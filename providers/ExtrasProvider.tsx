@@ -34,6 +34,7 @@ export const ExtrasContext = createContext<ExtrasContextType>(
 
 export function ExtrasProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+
   const listComicReviews = async (contentId: string) => {
     try {
       const q = query(

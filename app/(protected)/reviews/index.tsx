@@ -25,6 +25,7 @@ export default function ReviewScreen() {
   const contentId = params.contentId as string;
   const contentTitle = params.contentTitle as string;
   const totalReviews = params.totalReviews as string;
+  const refresh = params?.refresh as string;
   const router = useRouter();
   const { theme } = useTheme();
   const { user } = useAuth();
@@ -38,20 +39,19 @@ export default function ReviewScreen() {
 
   useEffect(() => {
     loadReviews();
-  }, [contentId]);
+  }, [contentId, refresh]);
 
   const loadReviews = async () => {
-    console.log('id', contentId);
     try {
       setLoading(true);
       const reviewsData = await listComicReviews(contentId);
 
       setReviews(reviewsData);
 
-      // Check if current user has reviewed
       const userHasReviewed = reviewsData?.some(
         (review) => review.userId === user?.uid
       );
+
       setHasUserReviewed(userHasReviewed);
     } catch (error) {
       console.error('Error loading reviews:', error);
@@ -95,6 +95,7 @@ export default function ReviewScreen() {
       params: {
         contentId,
         contentTitle,
+        totalReviews,
         userRating: hasUserReviewed
           ? reviews.find((r) => r.userId === user?.uid)?.rating
           : 0,
@@ -142,7 +143,7 @@ export default function ReviewScreen() {
           title={hasUserReviewed ? 'Edit Review' : 'Write Review'}
           variant="primary"
           icon="create"
-          size="medium"
+          size="small"
           style={styles.fabButton}
         />
       </View>

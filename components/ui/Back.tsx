@@ -25,7 +25,7 @@ const Back = ({
         <TouchableOpacity
           style={[
             styles.backButton,
-            { backgroundColor: theme.colors.surface + '80' },
+            { backgroundColor: theme.colors.primary + '80' },
           ]}
           onPress={() => {
             if (onPress) {
@@ -38,7 +38,7 @@ const Back = ({
             }
           }}
         >
-          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          <Ionicons name="arrow-back" size={24} color={theme.colors.fillText} />
         </TouchableOpacity>
       )}
 

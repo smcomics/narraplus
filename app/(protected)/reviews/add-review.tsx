@@ -16,6 +16,7 @@ function AddUpdateReview() {
   const params = useLocalSearchParams();
   const contentId = params.contentId as string;
   const contentTitle = params.contentTitle as string;
+  const totalReviews = params.totalReviews as string;
   const userRating = params.userRating ? Number(params.userRating) : 0;
   const userComment = (params.userComment as string) || '';
   const router = useRouter();
@@ -44,7 +45,9 @@ function AddUpdateReview() {
         isEditing,
       });
       showToast('Review submitted successfully!', 'success');
-
+      setComment('');
+      setRating(0);
+      router.setParams({ refresh: Date.now().toString() });
       router.back();
     } catch (error) {
       console.error('Error saving review:', error);

@@ -246,7 +246,7 @@ export default function AccountScreen() {
         </GlassCard>
 
         {/* Narra Coin Section */}
-        <GlassCard variant="elevated" style={styles.coinsCard}>
+        {/* <GlassCard variant="elevated" style={styles.coinsCard}>
           <View style={styles.coinsContent}>
             <View style={styles.coinsInfo}>
               <View
@@ -255,7 +255,11 @@ export default function AccountScreen() {
                   { backgroundColor: '#A759A2' + '40' },
                 ]}
               >
-                <FontAwesome5 name="coins" size={24} color="#A759A2" />
+                <FontAwesome5
+                  name="coins"
+                  size={24}
+                  color={theme.colors.primary}
+                />
               </View>
               <View>
                 <Text
@@ -283,7 +287,7 @@ export default function AccountScreen() {
               <Text style={styles.earnButtonText}>Earn More</Text>
             </TouchableOpacity>
           </View>
-        </GlassCard>
+        </GlassCard> */}
 
         {/* Menu Items */}
         <View style={styles.section}>

@@ -191,6 +191,10 @@ const AdGate: React.FC<AdGateProps> = ({
                     variant="secondary"
                     size="small"
                     icon="flash"
+                    style={{
+                      marginTop: 26,
+                      marginBottom: 10,
+                    }}
                   />
                 )}
               </>

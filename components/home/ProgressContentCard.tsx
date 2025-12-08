@@ -91,14 +91,14 @@ const ProgressContentCard = ({
               disabled={noAccess}
             >
               <Text
-                style={[styles.continueText, { color: theme.colors.onPrimary }]}
+                style={[styles.continueText, { color: theme.colors.fillText }]}
               >
                 {noAccess ? 'Subscribe To Continue' : 'Continue'}
               </Text>
               <Ionicons
                 name={isReadingType ? 'book' : 'play'}
                 size={16}
-                color={theme.colors.onPrimary}
+                color={theme.colors.fillText}
               />
             </TouchableOpacity>
           </View>

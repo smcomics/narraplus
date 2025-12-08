@@ -146,7 +146,7 @@ export const ReviewForm = ({
           onPress={onCancel}
           title="Cancel"
           variant="outline"
-          size="medium"
+          size="small"
           disabled={loading}
           fullWidth={false}
           style={{ flexGrow: 1 }}
@@ -155,7 +155,7 @@ export const ReviewForm = ({
           onPress={handleSubmit}
           title={isEditing ? 'Update Review' : 'Submit Review'}
           variant="primary"
-          size="medium"
+          size="small"
           disabled={isSubmitDisabled}
           loading={loading}
           fullWidth={false}
@@ -218,5 +218,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     justifyContent: 'center',
+    marginBottom: 12,
   },
 });
