@@ -15,6 +15,7 @@ export function useAppBootstrap(fontLoaded: boolean) {
     GoogleSignin.configure({
       webClientId:
         '979644002209-tp88qbud66lfrpi8kk2aonaefqof7buu.apps.googleusercontent.com',
+      offlineAccess: true,
     });
   }, []);
 
@@ -73,7 +74,7 @@ export function useAppBootstrap(fontLoaded: boolean) {
           if (lastPayment?.ref) {
             try {
               const verificationResponse = await verifyTransaction(
-                lastPayment.ref
+                lastPayment.ref,
               );
 
               router.push({

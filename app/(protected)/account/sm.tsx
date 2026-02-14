@@ -29,7 +29,7 @@ export default function SMComicScreen() {
   const [processing, setProcessing] = useState(false);
   const bronzePlan = getPlanByTier('bronze');
 
-  const bronzePlanCost = bronzePlan?.coinCost || 500;
+  const bronzePlanCost = bronzePlan?.coinCost || 5000;
   const userCoins = profile?.coins || 0;
   const hasActiveSubscription = profile?.subscription?.status === 'active';
 
@@ -240,7 +240,9 @@ export default function SMComicScreen() {
               >
                 {hasActiveSubscription
                   ? 'You already have an active subscription'
-                  : `You need ${500 - userCoins} more coins to activate`}
+                  : `You need ${
+                      bronzePlanCost - userCoins
+                    } more coins to activate`}
               </Text>
             </View>
           )}

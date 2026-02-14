@@ -56,7 +56,7 @@ export default function NotificationsScreen() {
   };
 
   const handleNotificationPress = async (notification: Notification) => {
-    if (notification.status === 'unread') {
+    if (!notification.read) {
       await markAsRead(notification.id);
     }
   };

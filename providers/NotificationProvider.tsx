@@ -150,7 +150,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
       'notifications',
       notificationId
     );
-    await updateDoc(notifRef, { status: 'read', readAt: Timestamp.now() });
+    await updateDoc(notifRef, { read: true, readAt: Timestamp.now() });
   };
 
   const markAllAsRead = async () => {

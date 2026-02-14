@@ -58,7 +58,6 @@ export default function ForgotPasswordScreen() {
     <BackgroundWrapper variant="withCircles" paddingBottom={0} paddingTop={0}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <GlassCard variant="subtle" style={styles.glassCard}>
-          {/* Logo */}
           <View style={styles.logoContainer}>
             <Image
               source={require('@/assets/icon.png')}
@@ -75,7 +74,6 @@ export default function ForgotPasswordScreen() {
             </Text>
           </View>
 
-          {/* Form */}
           <View style={styles.form}>
             <Input
               label="Email"
@@ -112,6 +110,7 @@ export default function ForgotPasswordScreen() {
                 onPress={() => router.back()}
                 variant="text"
                 size="small"
+                // style={{ flex: 1 }}
               />
             </View>
           </View>
@@ -139,6 +138,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     marginBottom: 16,
+    borderRadius: 10,
   },
   title: {
     fontSize: 28,

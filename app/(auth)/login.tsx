@@ -103,7 +103,7 @@ export default function LoginScreen() {
               <Text
                 style={[styles.subtitle, { color: theme.colors.textSecondary }]}
               >
-                Sign in to continue your comic journey
+                Sign in to discover something new
               </Text>
             </View>
 
@@ -227,6 +227,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     marginBottom: 16,
+    borderRadius: 10,
   },
   title: {
     fontSize: 28,

@@ -16,6 +16,12 @@ export function useStreakManager() {
   const [loading, setLoading] = useState(true);
   const [canClaim, setCanClaim] = useState(false);
 
+  // Calculate reward based on day number
+  const calculateReward = useCallback((day: number): number => {
+    // Every 10th day gives double reward (10 coins), other days give 5 coins
+    return day % 10 === 0 ? 10 : 5;
+  }, []);
+
   // Check if today is a new streak day
   const checkStreakStatus = useCallback(async () => {
     if (!user?.uid) {
@@ -55,12 +61,11 @@ export function useStreakManager() {
         newDay = userStreak.currentDay || 1;
         eligible = false;
       } else if (isYesterday) {
-        // Continue streak
-        const currentStreak = userStreak.currentDay || 0;
-        newDay = currentStreak >= 10 ? 1 : currentStreak + 1;
+        // Continue streak - just increment the day, never reset to 0
+        newDay = (userStreak.currentDay || 0) + 1;
         eligible = true;
       } else {
-        // Missed a day or first time
+        // Missed a day or first time - reset to day 1
         newDay = 1;
         eligible = true;
       }
@@ -93,13 +98,14 @@ export function useStreakManager() {
       if (!snap.exists()) return;
 
       const data = snap.data();
-      const newCoins = (data?.coins || 0) + 5;
+      const reward = calculateReward(streak.currentDay);
+      const newCoins = (data?.coins || 0) + reward;
       const today = new Date().toISOString();
 
       await updateDoc(userRef, {
         coins: newCoins,
         streak: {
-          currentDay: streak.currentDay || 1,
+          currentDay: streak.currentDay,
           lastClaimDate: today,
         },
         updatedAt: serverTimestamp(),
@@ -109,15 +115,23 @@ export function useStreakManager() {
       setCanClaim(false);
       setStreak({ ...streak, lastClaimDate: today });
 
-      showToast(
-        `🔥 Day ${streak.currentDay} streak! +5 coins earned`,
-        'success'
-      );
+      // Show appropriate message based on day
+      if (streak.currentDay % 10 === 0) {
+        showToast(
+          `🔥 Day ${streak.currentDay} streak! Double reward! +10 coins earned`,
+          'success'
+        );
+      } else {
+        showToast(
+          `🔥 Day ${streak.currentDay} streak! +5 coins earned`,
+          'success'
+        );
+      }
     } catch (error) {
       console.error('Error claiming streak reward:', error);
       showToast('Failed to claim streak reward', 'error');
     }
-  }, [user?.uid, streak, showToast]);
+  }, [user?.uid, streak, showToast, calculateReward]);
 
   // Close modal without claiming
   const closeStreakModal = useCallback(() => {
@@ -135,6 +149,7 @@ export function useStreakManager() {
     canClaim,
     claimStreakReward,
     closeStreakModal,
+    calculateReward,
   };
 }
 

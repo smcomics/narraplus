@@ -148,6 +148,7 @@ export default function ResetPasswordScreen() {
                 onPress={handleResendCode}
                 variant="text"
                 size="small"
+                // style={{ flex: 1 }}
               />
             </View>
 
@@ -157,6 +158,7 @@ export default function ResetPasswordScreen() {
                 onPress={() => router.replace('/(auth)/login')}
                 variant="outline"
                 size="small"
+                // style={{ flex: 1 }}
               />
             </View>
           </View>
@@ -184,6 +186,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     marginBottom: 16,
+    borderRadius: 10,
   },
   title: {
     fontSize: 28,

@@ -1,11 +1,12 @@
 // AdGate.tsx - Updated with better loading strategy
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
+import { SKIP_WITH_COIN_COST } from '@/constant/config';
 import { useProfile } from '@/providers/ProfileProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { DarkTheme } from '@/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, StyleSheet, Text, View } from 'react-native';
 import {
   AdEventType,
@@ -44,23 +45,30 @@ const AdGate: React.FC<AdGateProps> = ({
   const { theme } = useTheme();
 
   const userCoins = profile?.coins || 0;
-  const skipAdCost = 10;
+  // const skipAdCost = 10;
+  const interstitialRef = useRef<InterstitialAd | null>(null);
 
   useEffect(() => {
-    if (visible) {
-      // If we have a preloaded ad, check if it's loaded
-      if (preloadedAd) {
-        setAdLoaded(true);
-      } else {
-        // Fallback: load ad when modal opens
-        loadAd();
-      }
+    if (!visible) return;
 
-      // Show skip option immediately if user has coins
-      if (userCoins >= skipAdCost) {
-        setShowSkipOption(true);
-      }
+    // If preloaded ad exists
+    if (preloadedAd) {
+      interstitialRef.current = preloadedAd;
+
+      // Listen for CLOSED event on preloaded ad
+      preloadedAd.addAdEventListener(AdEventType.CLOSED, () => {
+        onAdComplete();
+        resetAdGate();
+      });
+
+      // Ideally also check LOADED state
+      setAdLoaded(true);
+    } else {
+      // Fallback: load a new ad
+      loadAd();
     }
+
+    if (userCoins >= SKIP_WITH_COIN_COST) setShowSkipOption(true);
   }, [visible, preloadedAd]);
 
   const loadAd = () => {
@@ -69,8 +77,10 @@ const AdGate: React.FC<AdGateProps> = ({
       interstitialAdUnitId,
       {
         requestNonPersonalizedAdsOnly: true,
-      }
+      },
     );
+
+    interstitialRef.current = interstitial;
 
     interstitial.addAdEventListener(AdEventType.LOADED, () => {
       setAdLoaded(true);
@@ -82,38 +92,43 @@ const AdGate: React.FC<AdGateProps> = ({
       resetAdGate();
     });
 
+    interstitial.addAdEventListener(AdEventType.ERROR, () => {
+      // Fail open
+      onAdComplete();
+      resetAdGate();
+    });
+
     interstitial.load();
+  };
+
+  const handleWatchAd = () => {
+    const ad = interstitialRef.current;
+
+    if (!ad) {
+      onAdComplete();
+      resetAdGate();
+      return;
+    }
+
+    if (adLoaded) {
+      ad.show();
+    } else {
+      // If not yet loaded, fail-open
+      onAdComplete();
+      resetAdGate();
+    }
   };
 
   const resetAdGate = () => {
     setAdLoaded(false);
     setShowSkipOption(false);
     setIsLoading(false);
-  };
-
-  const handleWatchAd = () => {
-    if (preloadedAd && adLoaded) {
-      preloadedAd.show();
-    } else if (adLoaded) {
-      // This shouldn't happen with preloading, but as fallback
-      const interstitial =
-        InterstitialAd.createForAdRequest(interstitialAdUnitId);
-      interstitial.addAdEventListener(AdEventType.CLOSED, () => {
-        onAdComplete();
-        resetAdGate();
-      });
-      interstitial.show();
-    }
-    // If ad not loaded and can't load, just proceed
-    else {
-      onAdComplete();
-      resetAdGate();
-    }
+    interstitialRef.current = null;
   };
 
   const handleSkipWithCoin = () => {
-    if (userCoins >= skipAdCost) {
-      updateProfile({ coins: userCoins - skipAdCost });
+    if (userCoins >= SKIP_WITH_COIN_COST) {
+      updateProfile({ coins: userCoins - SKIP_WITH_COIN_COST });
       onSkipWithCoin();
       resetAdGate();
     }
@@ -186,21 +201,21 @@ const AdGate: React.FC<AdGateProps> = ({
 
                 {showSkipOption && (
                   <Button
-                    title={`Skip Ad (${skipAdCost} Narra Coins)`}
+                    title={`Skip Ad (${SKIP_WITH_COIN_COST} Narra Coins)`}
                     onPress={handleSkipWithCoin}
                     variant="secondary"
                     size="small"
                     icon="flash"
-                    style={{
-                      marginTop: 26,
-                      marginBottom: 10,
-                    }}
+                    // style={{
+                    //   marginTop: 26,
+                    //   marginBottom: 10,
+                    // }}
                   />
                 )}
               </>
             )}
 
-            {userCoins < skipAdCost && (
+            {userCoins < SKIP_WITH_COIN_COST && (
               <View style={styles.coinSection}>
                 <Text
                   style={[

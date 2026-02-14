@@ -17,6 +17,7 @@ export interface Notification {
   type: NotificationType;
   title: string;
   message: string;
+  content?: string;
   status: NotificationStatus;
   data?: {
     contentId?: string;
@@ -26,6 +27,7 @@ export interface Notification {
     image?: string;
   };
   createdAt: Timestamp;
+  read: boolean;
   readAt?: Timestamp;
   expiresAt?: Timestamp;
 }

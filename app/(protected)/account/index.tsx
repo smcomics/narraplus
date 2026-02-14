@@ -1,15 +1,16 @@
 // app/(tabs)/account.tsx
+import About from '@/components/account/About';
 import ReferralModal from '@/components/account/ReferModal';
 import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { auth } from '@/firebase';
 import { useAuth } from '@/providers/AuthProvider';
+import { useNotification } from '@/providers/NotificationProvider';
 import { useProfile } from '@/providers/ProfileProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { DarkTheme } from '@/theme/theme';
 import {
   AntDesign,
-  Entypo,
   FontAwesome,
   FontAwesome5,
   Ionicons,
@@ -55,7 +56,7 @@ const menuItems = [
     key: 'support',
     title: 'Help & Support',
     subtext: 'Get support whenever you need it',
-    icon: <AntDesign name="questioncircleo" size={20} color={'#7E8EE9'} />,
+    icon: <AntDesign name="question-circle" size={20} color={'#7E8EE9'} />,
     navigation: 'support',
   },
   {
@@ -82,7 +83,7 @@ const menuItems = [
     key: 'about',
     title: 'About Narraplus',
     subtext: 'Get to know about us and what we stand for',
-    icon: <AntDesign name="infocirlceo" size={20} color={'#6E3BD9'} />,
+    icon: <AntDesign name="info-circle" size={20} color={'#6E3BD9'} />,
     navigation: '',
   },
 ];
@@ -121,6 +122,7 @@ export default function AccountScreen() {
   const { theme } = useTheme();
   const { user } = useAuth();
   const { profile } = useProfile();
+  const { notifications } = useNotification(); // Get notifications from provider
   const router = useRouter();
   const [modalVisible, setModalVisible] = useState<{
     visible: boolean;
@@ -146,48 +148,92 @@ export default function AccountScreen() {
     item: any,
     index: number,
     isAccountSection = false
-  ) => (
-    <TouchableOpacity
-      key={item.key}
-      onPress={() => handleItemPress(item)}
-      style={styles.menuItem}
-    >
-      <GlassCard variant="subtle" style={styles.menuCard}>
-        <View style={styles.menuItemContent}>
-          <View
-            style={[
-              styles.iconContainer,
-              { backgroundColor: `${item.icon.props.color}20` },
-            ]}
-          >
-            {item.icon}
-          </View>
+  ) => {
+    // Check if this is the notification item and if there are unread notifications
+    const isNotificationItem = item.key === 'notification';
+    const hasUnreadNotifications = notifications.some(
+      (notification) => !notification.read
+    );
 
-          <View style={styles.menuTextContainer}>
-            <Text style={[styles.menuTitle, { color: theme.colors.text }]}>
-              {item.title}
-            </Text>
-            <Text
-              style={[
-                styles.menuSubtext,
-                { color: theme.colors.textSecondary },
-              ]}
-            >
-              {item.subtext}
-            </Text>
-          </View>
+    return (
+      <TouchableOpacity
+        key={item.key}
+        onPress={() => handleItemPress(item)}
+        style={styles.menuItem}
+      >
+        <GlassCard variant="subtle" style={styles.menuCard}>
+          <View style={styles.menuItemContent}>
+            <View style={styles.iconContainerWithBadge}>
+              <View
+                style={[
+                  styles.iconContainer,
+                  { backgroundColor: `${item.icon.props.color}20` },
+                ]}
+              >
+                {item.icon}
+              </View>
 
-          <View style={styles.arrowContainer}>
-            <AntDesign
-              name="right"
-              size={16}
-              color={theme.colors.textSecondary}
-            />
+              {/* Notification badge for unread notifications */}
+              {isNotificationItem && hasUnreadNotifications && (
+                <View style={styles.notificationBadge}>
+                  <Text style={styles.badgeText}>
+                    {notifications.filter((n) => !n.read).length > 9
+                      ? '9+'
+                      : notifications.filter((n) => !n.read).length}
+                  </Text>
+                </View>
+              )}
+            </View>
+
+            <View style={styles.menuTextContainer}>
+              <View style={styles.titleRow}>
+                <Text style={[styles.menuTitle, { color: theme.colors.text }]}>
+                  {item.title}
+                </Text>
+                {isNotificationItem && hasUnreadNotifications && (
+                  <View style={styles.unreadIndicatorContainer}>
+                    <Text
+                      style={[
+                        styles.unreadText,
+                        { color: theme.colors.primary },
+                      ]}
+                    >
+                      {notifications.filter((n) => !n.read).length} unread
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <Text
+                style={[
+                  styles.menuSubtext,
+                  { color: theme.colors.textSecondary },
+                ]}
+              >
+                {item.subtext}
+              </Text>
+            </View>
+
+            <View style={styles.arrowContainer}>
+              <AntDesign
+                name="right"
+                size={16}
+                color={theme.colors.textSecondary}
+              />
+              {/* Small dot indicator for unread notifications */}
+              {isNotificationItem && hasUnreadNotifications && (
+                <View
+                  style={[
+                    styles.smallIndicator,
+                    { backgroundColor: theme.colors.primary },
+                  ]}
+                />
+              )}
+            </View>
           </View>
-        </View>
-      </GlassCard>
-    </TouchableOpacity>
-  );
+        </GlassCard>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <BackgroundWrapper variant="withCircles">
@@ -245,50 +291,6 @@ export default function AccountScreen() {
           </View>
         </GlassCard>
 
-        {/* Narra Coin Section */}
-        {/* <GlassCard variant="elevated" style={styles.coinsCard}>
-          <View style={styles.coinsContent}>
-            <View style={styles.coinsInfo}>
-              <View
-                style={[
-                  styles.coinsIcon,
-                  { backgroundColor: '#A759A2' + '40' },
-                ]}
-              >
-                <FontAwesome5
-                  name="coins"
-                  size={24}
-                  color={theme.colors.primary}
-                />
-              </View>
-              <View>
-                <Text
-                  style={[
-                    styles.coinsLabel,
-                    { color: theme.colors.textSecondary },
-                  ]}
-                >
-                  Narra Coins Balance
-                </Text>
-                <Text
-                  style={[styles.coinsAmount, { color: theme.colors.text }]}
-                >
-                  {profile?.coins || 0} Coins
-                </Text>
-              </View>
-            </View>
-            <TouchableOpacity
-              style={[
-                styles.earnButton,
-                { backgroundColor: theme.colors.primary },
-              ]}
-              onPress={() => router.push('/(protected)/library')}
-            >
-              <Text style={styles.earnButtonText}>Earn More</Text>
-            </TouchableOpacity>
-          </View>
-        </GlassCard> */}
-
         {/* Menu Items */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
@@ -333,14 +335,6 @@ export default function AccountScreen() {
               style={{ alignItems: 'center', marginBottom: 10 }}
               onPress={() => setModalVisible({ visible: false, type: '' })}
             >
-              {/* <View
-                style={{
-                  width: 100,
-                  height: 8,
-                  backgroundColor: theme.colors.disabled,
-                  borderRadius: 5,
-                }}
-              ></View> */}
               <Ionicons
                 name="arrow-back"
                 size={28}
@@ -356,63 +350,6 @@ export default function AccountScreen() {
     </BackgroundWrapper>
   );
 }
-
-const About = () => {
-  return (
-    <View style={{ alignItems: 'center' }}>
-      <Image
-        source={require('@/assets/icon.png')}
-        style={{ width: 100, height: 100, marginBottom: 30 }}
-      />
-      <Text
-        style={[
-          {
-            marginBottom: 14,
-            color: 'white',
-            lineHeight: 20,
-            textAlign: 'justify',
-            fontFamily: DarkTheme.typography.fonts.medium,
-          },
-        ]}
-      >
-        Narraplus Nigeria
-      </Text>
-      <Text
-        style={{
-          color: 'white',
-          lineHeight: 20,
-          textAlign: 'justify',
-          fontFamily: DarkTheme.typography.fonts.medium,
-        }}
-      >{`Narraplus is the first brand of Narra . A comic brand from Africa that tells African inspired stories, preserve and give them value through comics and animation. Established in 2020. We focus on telling our own stories inspired by the futuristic aspirations of an African child, the realities of our present age and historical tales of Africa. We believe the African stories are significant and we tell them in the most authentic ways using comics and animation. #staytunedtoSM It is an objective of the company to inspire young creatives and motivate adults to take their arts to the next level. And for this, Sign Musea created a comic conference/concert with the goal of bringing the Afro Geeks and pop culture to as many communities as possible. This conference is tagged “THE GEEK INVASION” The first Geek Invasion was carried out in Magboro town of Lagos state. Its purpose to sensitize, empower African Crafts was achieved with over a hundred creatives in attendance.`}</Text>
-      <View style={{ alignItems: 'center', paddingBottom: 50 }}>
-        <Text style={{ color: 'red', marginTop: 40 }}>Narraplus Nigeria</Text>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'center',
-            alignItems: 'center',
-            columnGap: 14,
-            marginTop: 20,
-          }}
-        >
-          <TouchableOpacity>
-            <Entypo name="instagram-with-circle" size={24} color="#C13584" />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <Entypo name="twitter" size={24} color="#00AAEC" />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <Entypo name="linkedin-with-circle" size={24} color="#0077B5" />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <Entypo name="facebook-with-circle" size={24} color="#3B5998" />
-          </TouchableOpacity>
-        </View>
-      </View>
-    </View>
-  );
-};
 
 const styles = StyleSheet.create({
   container: {
@@ -525,6 +462,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  iconContainerWithBadge: {
+    position: 'relative',
+  },
   iconContainer: {
     width: 44,
     height: 44,
@@ -536,10 +476,22 @@ const styles = StyleSheet.create({
   menuTextContainer: {
     flex: 1,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
   menuTitle: {
     fontSize: DarkTheme.typography.sizes.body,
     fontFamily: DarkTheme.typography.fonts.medium,
-    marginBottom: 2,
+  },
+  unreadIndicatorContainer: {
+    marginLeft: 8,
+  },
+  unreadText: {
+    fontSize: DarkTheme.typography.sizes.small,
+    fontFamily: DarkTheme.typography.fonts.medium,
   },
   menuSubtext: {
     fontSize: DarkTheme.typography.sizes.small,
@@ -547,6 +499,36 @@ const styles = StyleSheet.create({
   },
   arrowContainer: {
     marginLeft: 8,
+    position: 'relative',
+  },
+  // Notification badge styles
+  notificationBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    backgroundColor: '#FF3B30', // Red color for badge
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
+    borderWidth: 2,
+    borderColor: DarkTheme.colors.background,
+  },
+  badgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontFamily: DarkTheme.typography.fonts.semiBold,
+    paddingHorizontal: 4,
+  },
+  smallIndicator: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   footer: {
     alignItems: 'center',

@@ -1,5 +1,7 @@
 // components/navigation/CustomTabBar.tsx
+import { useAlert } from '@/hooks/useAlert';
 import { useMode } from '@/providers/ModeProvider';
+import { useNotification } from '@/providers/NotificationProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { DarkTheme } from '@/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,6 +9,7 @@ import { BlurView } from 'expo-blur';
 import { useRouter, useSegments } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AlertModal } from '../ui/AlertModal';
 
 type ProtectedRoute =
   | 'home'
@@ -22,6 +25,8 @@ const CustomTabBar = () => {
   const segments = useSegments();
   const insets = useSafeAreaInsets();
   const { setMode, mode } = useMode();
+  const { notifications } = useNotification();
+  const { alertState, showAlert } = useAlert();
 
   const currentRoute = segments[segments.length - 1] || 'home';
 
@@ -33,11 +38,25 @@ const CustomTabBar = () => {
     { name: 'account', title: 'Account', icon: 'person' },
   ];
 
-  const navigateTo = (routeName: ProtectedRoute) => {
-    if (routeName === 'watch') setMode('watching');
-    if (routeName === 'home') setMode('reading');
+  const navigateTo = async (routeName: ProtectedRoute) => {
+    // if (routeName === 'watch') {
+    //   await showAlert({
+    //     title: 'Coming Soon 🚧',
+    //     message:
+    //       'The Watch feature is currently under development and will be available soon.',
+    //     type: 'info',
+    //     confirmText: 'Okay',
+    //   });
+    //   return;
+    // }
+    // if (routeName === 'home') setMode('reading');
     router.push(`/(protected)/${routeName}`);
   };
+
+  // Check if there are unread notifications
+  const hasUnreadNotifications = notifications.some(
+    (notification) => !notification.read,
+  );
 
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom }]}>
@@ -45,7 +64,8 @@ const CustomTabBar = () => {
         <View style={styles.tabBar}>
           {tabs.map((tab) => {
             const isActive = currentRoute === tab.name;
-            const hasNotifications = tab.name === 'notifications';
+            const shouldShowBadge =
+              tab.name === 'account' && hasUnreadNotifications;
 
             return (
               <TouchableOpacity
@@ -56,13 +76,25 @@ const CustomTabBar = () => {
                   isActive && { backgroundColor: theme.colors.primary + '20' },
                 ]}
               >
-                <Ionicons
-                  name={(isActive ? tab.icon : `${tab.icon}-outline`) as any}
-                  size={24}
-                  color={
-                    isActive ? theme.colors.primary : theme.colors.textSecondary
-                  }
-                />
+                <View style={styles.iconContainer}>
+                  <Ionicons
+                    name={(isActive ? tab.icon : `${tab.icon}-outline`) as any}
+                    size={24}
+                    color={
+                      isActive
+                        ? theme.colors.primary
+                        : theme.colors.textSecondary
+                    }
+                  />
+                  {shouldShowBadge && !isActive && (
+                    <View
+                      style={[
+                        styles.badge,
+                        { backgroundColor: theme.colors.primary },
+                      ]}
+                    />
+                  )}
+                </View>
                 <Text
                   style={[
                     styles.tabLabel,
@@ -75,18 +107,11 @@ const CustomTabBar = () => {
                 >
                   {tab.title}
                 </Text>
-                {hasNotifications && !isActive && (
-                  <View
-                    style={[
-                      styles.badge,
-                      { backgroundColor: theme.colors.primary },
-                    ]}
-                  />
-                )}
               </TouchableOpacity>
             );
           })}
         </View>
+        <AlertModal {...alertState} />
       </BlurView>
     </View>
   );
@@ -120,17 +145,20 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     gap: 2,
   },
+  iconContainer: {
+    position: 'relative',
+  },
   tabLabel: {
     fontSize: 8,
     fontFamily: 'Fredoka_500Medium',
   },
   badge: {
     position: 'absolute',
-    top: 12,
-    right: 24,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    top: -2,
+    right: -2,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
   },
 });
 

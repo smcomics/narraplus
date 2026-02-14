@@ -145,7 +145,7 @@ export default function SignupScreen() {
               <Text
                 style={[styles.subtitle, { color: theme.colors.textSecondary }]}
               >
-                Join the Narraplus community
+                Join Narraplus
               </Text>
             </View>
 
@@ -289,6 +289,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     marginBottom: 16,
+    borderRadius: 10,
   },
   title: {
     fontSize: 28,

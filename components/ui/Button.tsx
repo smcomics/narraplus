@@ -107,7 +107,7 @@ export const Button: React.FC<ButtonProps> = ({
       alignItems: 'center',
       overflow: 'hidden',
       position: 'relative',
-      flex: 1,
+      // flex: 1,
     };
 
     const sizeStyle: ViewStyle = {

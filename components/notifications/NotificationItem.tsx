@@ -55,7 +55,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   };
 
   const iconConfig = getIconConfig();
-  const isUnread = notification.status === 'unread';
+  const isUnread = !notification.read;
 
   const handlePress = () => {
     onPress(notification);
@@ -123,7 +123,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
                 },
               ]}
             >
-              {notification.message}
+              {notification.content || notification.message}
             </Text>
           </View>
 

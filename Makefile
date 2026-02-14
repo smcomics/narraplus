@@ -35,8 +35,11 @@ submit-ios:
 	eas submit -p ios --latest
 
 # 🔹 Updates (OTA)
-update-prod:
-	eas update --branch production --message "New production update"
+update-prod-android:
+	eas update --platform android --branch production --message "New production update"
+
+update-prod-ios:
+	eas update --platform ios --branch production --message "New production update"
 
 update-dev:
 	eas update --branch development --message "New dev update"

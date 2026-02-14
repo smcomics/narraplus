@@ -30,6 +30,7 @@ const UserInProgress = ({
   const progressPosition = progress?.position || 0;
   const progressLength = progress?.length || 0;
   const progressCompletion = progress?.completions || 0;
+  const isReadingType = progress?.mode === 'reading';
 
   return (
     <GlassCard variant="elevated" style={styles.progressCard}>
@@ -54,7 +55,9 @@ const UserInProgress = ({
 
         <View style={styles.progressStat}>
           <Text style={[styles.statNumber, { color: theme.colors.primary }]}>
-            {progressPosition}/{progressLength}
+            {progressPosition.toFixed(0)}
+            {isReadingType ? 'p' : 's'} / {progressLength.toFixed(0)}
+            {isReadingType ? 'p' : 's'}
           </Text>
           <Text
             style={[styles.statLabel, { color: theme.colors.textSecondary }]}

@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "SMComics",
+    "name": "Narraplus",
     "slug": "sm_comics_dev",
-    "version": "1.2.54",
+    "version": "1.2.55",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "smcomics",
@@ -18,7 +18,7 @@
       "requireFullScreen": true
     },
     "android": {
-      "versionCode": 20,
+      "versionCode": 22,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -72,7 +72,7 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#000000"
+          "backgroundColor": "#3c0009"
         }
       ],
       [

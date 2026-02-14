@@ -1,22 +1,49 @@
 import { GlassCard } from '@/components/ui/GlassCard';
+import { useAlert } from '@/hooks/useAlert';
 import { useProfile } from '@/providers/ProfileProvider';
 import { useTheme } from '@/providers/ThemeProvider';
+import { useToast } from '@/providers/ToastProvider';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AlertModal } from '../ui/AlertModal';
 
 export const CurrentSubscription: React.FC = () => {
   const { theme } = useTheme();
-  const { profile } = useProfile();
-
+  const { profile, updateProfile } = useProfile();
+  const { showAlert, alertState } = useAlert();
   const currentPlan = profile?.subscription;
+  const { showToast } = useToast();
 
-  const handleCancelPlan = () => {
-    // TODO: Implement cancel plan functionality
-    console.log('Cancel plan pressed');
-    // This should open a confirmation modal or navigate to cancellation screen
-    if (currentPlan?.subscriptionMethod === 'coin') {
-      console.log('first');
+  const handleCancelPlan = async () => {
+    if (!currentPlan || currentPlan.subscriptionMethod !== 'coin') return;
+
+    const confirmed = await showAlert({
+      title: 'Cancel Subscription?',
+      message:
+        'Are you sure you want to cancel your subscription? You will retain access until your next billing date.',
+      type: 'confirm',
+      confirmText: 'Yes, Cancel',
+      cancelText: 'No',
+    });
+
+    if (confirmed) {
+      if (currentPlan?.subscriptionMethod === 'coin') {
+        try {
+          await updateProfile({
+            subscription: {
+              ...currentPlan,
+              status: 'canceled',
+              nextPaymentDate: null,
+              plan: 'Free',
+            },
+          });
+          showToast('Subscription canceled successfully', 'success');
+        } catch (error) {
+          console.error(error);
+          showToast('Failed to cancel subscription', 'error');
+        }
+      }
     }
   };
 
@@ -125,7 +152,7 @@ export const CurrentSubscription: React.FC = () => {
             </TouchableOpacity>
           )}
 
-          {currentPlan?.status === 'cancelled' && (
+          {currentPlan?.status === 'canceled' && (
             <View
               style={[
                 styles.cancelledNotice,
@@ -161,6 +188,8 @@ export const CurrentSubscription: React.FC = () => {
           </Text>
         </View>
       )}
+
+      <AlertModal {...alertState} />
     </GlassCard>
   );
 };

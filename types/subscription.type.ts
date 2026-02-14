@@ -29,7 +29,7 @@ export interface SubscriptionPlan {
 }
 
 export interface UserSubscription {
-  status: 'active' | 'inactive' | 'renewing' | 'expired' | 'cancelled';
+  status: SubscriptionStatus;
   plan: string;
   planId: string;
   period?: 'monthly' | 'biannual' | 'annual';

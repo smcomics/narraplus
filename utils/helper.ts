@@ -59,7 +59,7 @@ export const calculateNextPaymentDate = (
   intervalCount: number,
   paidAt: Date
 ): Date => {
-  const nextPayment = new Date(paidAt);
-  nextPayment.setDate(nextPayment.getDate() + intervalCount);
+  const oneDayMs = 24 * 60 * 60 * 1000;
+  const nextPayment = new Date(paidAt.getTime() + intervalCount * oneDayMs);
   return nextPayment;
 };

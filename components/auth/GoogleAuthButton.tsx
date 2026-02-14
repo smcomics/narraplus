@@ -13,6 +13,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import React from 'react';
+import { Alert } from 'react-native';
 import { Button } from '../ui/Button';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -64,10 +65,16 @@ function GoogleAuthButton({
       const isNewUser = await createUserIfNew(user);
 
       router.replace(
-        (isNewUser ? '/(protected)/plans' : '/(protected)/home') as any
+        (isNewUser ? '/(protected)/plans' : '/(protected)/home') as any,
       );
     } catch (error) {
       console.error('Google Sign-In Error:', error);
+      Alert.alert(
+        'Login Failed',
+        error instanceof Error ? error.message : 'An unknown error occurred',
+      );
+    } finally {
+      setLoading(false);
     }
   };
 

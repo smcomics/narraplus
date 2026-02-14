@@ -12,8 +12,6 @@ export async function paystackApi<T = any>({
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
   const paystackBaseUrl = process.env.PAYSTACK_BASE_URL;
 
-  console.log('secrete key', secretKey);
-
   return apiClient<T>({
     url: `${paystackBaseUrl}${endpoint}`,
     method,

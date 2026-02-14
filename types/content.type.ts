@@ -29,7 +29,7 @@ export interface Content {
   uploadedAt: Timestamp;
   updatedAt: Timestamp;
   publishedAt?: Timestamp;
-  metadata: Record<string, any>;
+  metadata?: Record<string, any>;
   viewerIds: string[];
 }
 
@@ -46,6 +46,8 @@ export interface Collection {
 
 export interface ContentProgress {
   id: string;
+  thumbnail: string;
+  title: string;
   length: number;
   position: number;
   status: 'in_progress' | 'completed';

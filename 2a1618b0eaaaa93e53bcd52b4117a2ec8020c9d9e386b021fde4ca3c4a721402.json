@@ -1,0 +1,50 @@
+{
+  "block": 64590581,
+  "hash": "2a1618b0eaaaa93e53bcd52b4117a2ec8020c9d9e386b021fde4ca3c4a721402",
+  "timestamp": 1724419005000,
+  "ownerAddress": "TNTJCvr7p4RADk3z8UDagKwME3uTrTMa81",
+  "toAddressList": ["TN6c9oWZcbdhoNToyz6tj42Vv3UKbL1t3q"],
+  "toAddress": "TN6c9oWZcbdhoNToyz6tj42Vv3UKbL1t3q",
+  "contractType": 1,
+  "confirmed": true,
+  "revert": false,
+  "contractData": {
+    "amount": 1,
+    "owner_address": "TNTJCvr7p4RADk3z8UDagKwME3uTrTMa81",
+    "to_address": "TN6c9oWZcbdhoNToyz6tj42Vv3UKbL1t3q"
+  },
+  "SmartCalls": "",
+  "Events": "",
+  "id": "",
+  "data": "",
+  "fee": "",
+  "contractRet": "SUCCESS",
+  "result": "SUCCESS",
+  "amount": "1",
+  "cheatStatus": false,
+  "noteLevel": 2,
+  "cost": {
+    "net_fee": 0,
+    "energy_penalty_total": 0,
+    "energy_usage": 0,
+    "date_created": 1724419005,
+    "fee": 0,
+    "energy_fee": 0,
+    "energy_usage_total": 0,
+    "origin_energy_usage": 0,
+    "net_usage": 265
+  },
+  "tokenInfo": {
+    "tokenId": "_",
+    "tokenAbbr": "trx",
+    "tokenName": "trx",
+    "tokenDecimal": 6,
+    "tokenCanShow": 1,
+    "tokenType": "trc10",
+    "tokenLogo": "https://static.tronscan.org/production/logo/trx.png",
+    "tokenLevel": "2",
+    "vip": true
+  },
+  "tokenType": "trc10",
+  "riskTransaction": false
+}

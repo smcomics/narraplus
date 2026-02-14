@@ -1,3 +1,4 @@
+import { useTheme } from '@/providers/ThemeProvider';
 import { Ionicons } from '@expo/vector-icons';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../ui/Button';
@@ -8,6 +9,7 @@ interface UpdateModalProps {
 }
 
 export const Update: React.FC<UpdateModalProps> = ({ visible, onUpdate }) => {
+  const { theme } = useTheme();
   return (
     <Modal
       visible={visible}
@@ -17,7 +19,11 @@ export const Update: React.FC<UpdateModalProps> = ({ visible, onUpdate }) => {
     >
       <View style={styles.container}>
         <View style={styles.content}>
-          <Ionicons name="cloud-download" size={80} color="#C82BBE" />
+          <Ionicons
+            name="cloud-download"
+            size={80}
+            color={theme.colors.primary}
+          />
 
           <Text style={styles.title}>Update Available</Text>
 
@@ -33,6 +39,9 @@ export const Update: React.FC<UpdateModalProps> = ({ visible, onUpdate }) => {
             size="small"
             fullWidth={true}
             icon="flame"
+            style={{
+              flex: 1,
+            }}
           />
         </View>
       </View>

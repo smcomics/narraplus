@@ -15,6 +15,7 @@ export default function StreakModal() {
     canClaim,
     claimStreakReward,
     closeStreakModal,
+    calculateReward,
   } = useStreakManager();
 
   const { theme } = useTheme();
@@ -22,6 +23,12 @@ export default function StreakModal() {
   if (loading) return null;
 
   const currentDay = streak?.currentDay ?? 0;
+  const reward = calculateReward(currentDay);
+  const isSpecialDay = currentDay % 10 === 0;
+
+  // Calculate progress for visualization (shows progress to next 10th day)
+  const progressToNextMilestone = currentDay % 10;
+  const nextMilestoneDay = Math.floor(currentDay / 10) * 10 + 10;
 
   return (
     <Modal
@@ -43,12 +50,14 @@ export default function StreakModal() {
               <Ionicons name="flame" size={32} color={theme.colors.primary} />
             </View>
             <Text style={[styles.title, { color: theme.colors.text }]}>
-              Streak Bonus!
+              {isSpecialDay ? '🎉 Double Reward Day! 🎉' : 'Streak Bonus!'}
             </Text>
             <Text
               style={[styles.subtitle, { color: theme.colors.textSecondary }]}
             >
-              You're on a roll! 🔥
+              {isSpecialDay
+                ? `Day ${currentDay} special bonus!`
+                : "You're on a roll! 🔥"}
             </Text>
           </View>
 
@@ -66,9 +75,41 @@ export default function StreakModal() {
 
           {/* Reward Info */}
           <View style={styles.rewardSection}>
-            <Ionicons name="star" size={20} color={theme.colors.warning} />
+            <Ionicons
+              name={isSpecialDay ? 'star' : 'star-outline'}
+              size={20}
+              color={
+                isSpecialDay ? theme.colors.warning : theme.colors.textSecondary
+              }
+            />
             <Text style={[styles.rewardText, { color: theme.colors.text }]}>
-              Claim your daily 5 Narra Coins reward!
+              {isSpecialDay
+                ? `Double reward! Claim ${reward} Narra Coins!`
+                : `Claim your daily ${reward} Narra Coins reward!`}
+            </Text>
+            {isSpecialDay && (
+              <View
+                style={[
+                  styles.specialBadge,
+                  { backgroundColor: theme.colors.warning },
+                ]}
+              >
+                <Text style={styles.specialBadgeText}>2x</Text>
+              </View>
+            )}
+          </View>
+
+          {/* Day Info */}
+          <View style={styles.dayInfo}>
+            <Text
+              style={[
+                styles.dayInfoText,
+                { color: theme.colors.textSecondary },
+              ]}
+            >
+              {isSpecialDay
+                ? `🎯 You've reached day ${currentDay}! Every 10th day gives double reward!`
+                : `📅 Keep going! Day ${nextMilestoneDay} will give you 10 coins!`}
             </Text>
           </View>
 
@@ -77,20 +118,20 @@ export default function StreakModal() {
             {canClaim ? (
               <>
                 <Button
-                  title="Claim 5 Coins"
+                  title={`Claim ${reward} Coins`}
                   onPress={claimStreakReward}
-                  variant="primary"
+                  variant={isSpecialDay ? 'primary' : 'primary'}
                   size="small"
-                  icon="star"
+                  icon={isSpecialDay ? 'star' : 'star-outline'}
                 />
                 <Button
                   title="Maybe later"
                   onPress={closeStreakModal}
                   variant="text"
                   size="small"
-                  style={{
-                    marginVertical: 20,
-                  }}
+                  // style={{
+                  //   marginVertical: 20,
+                  // }}
                 />
               </>
             ) : (
@@ -116,8 +157,13 @@ export default function StreakModal() {
                 style={[
                   styles.progressFill,
                   {
-                    backgroundColor: theme.colors.primary,
-                    width: `${Math.min((currentDay / 10) * 100, 100)}%`,
+                    backgroundColor: isSpecialDay
+                      ? theme.colors.warning
+                      : theme.colors.primary,
+                    width: `${Math.min(
+                      (progressToNextMilestone / 10) * 100,
+                      100
+                    )}%`,
                   },
                 ]}
               />
@@ -128,7 +174,7 @@ export default function StreakModal() {
                 { color: theme.colors.textTertiary },
               ]}
             >
-              {currentDay}/10 days this week
+              {progressToNextMilestone}/10 days until next 2x reward
             </Text>
           </View>
         </GlassCard>
@@ -201,6 +247,28 @@ const styles = StyleSheet.create({
     fontSize: DarkTheme.typography.sizes.body,
     fontFamily: DarkTheme.typography.fonts.medium,
     flex: 1,
+  },
+  specialBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    marginLeft: 'auto',
+  },
+  specialBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontFamily: DarkTheme.typography.fonts.bold,
+  },
+  dayInfo: {
+    padding: DarkTheme.spacing.sm,
+    backgroundColor: 'rgba(0, 0, 0, 0.1)',
+    borderRadius: DarkTheme.borderRadius.md,
+    width: '100%',
+  },
+  dayInfoText: {
+    fontSize: DarkTheme.typography.sizes.small,
+    fontFamily: DarkTheme.typography.fonts.regular,
+    textAlign: 'center',
   },
   buttonContainer: {
     width: '100%',

@@ -93,9 +93,7 @@ export default function CreatePostScreen() {
 
       await createPost({
         content: content.trim(),
-        media: uploadedUrl
-          ? [{ ...selectedMedia!, uri: uploadedUrl }]
-          : undefined,
+        media: uploadedUrl ? [{ ...selectedMedia!, uri: uploadedUrl }] : [],
         allowInteractions: allowInteractions,
       });
 

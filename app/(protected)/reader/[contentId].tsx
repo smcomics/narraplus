@@ -1,6 +1,7 @@
 import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { firestore } from '@/firebase';
+import { useContentProgressSaver } from '@/hooks/useContentProgressSaver';
 import { useAuth } from '@/providers/AuthProvider';
 import { useContent } from '@/providers/ContentProvider';
 import { useTheme } from '@/providers/ThemeProvider';
@@ -8,20 +9,13 @@ import { useToast } from '@/providers/ToastProvider';
 import { Content } from '@/types/content.type';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import {
-  collection,
-  doc,
-  increment,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from 'firebase/firestore';
+import { doc, updateDoc } from 'firebase/firestore';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
   Easing,
-  Modal,
+  Image,
   Platform,
   StatusBar,
   StyleSheet,
@@ -47,7 +41,7 @@ const ContentReaderScreen = () => {
   const [pdfLoadProgress, setPdfLoadProgress] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [position, setPosition] = useState(0);
-
+  const { saveProgress } = useContentProgressSaver();
   const [showControls, setShowControls] = useState(true);
 
   const controlsOpacity = useRef(new Animated.Value(1)).current;
@@ -99,14 +93,6 @@ const ContentReaderScreen = () => {
     }
   };
 
-  const toggleControls = () => {
-    if (showControls) {
-      hideControls();
-    } else {
-      showControlsAnimation();
-    }
-  };
-
   const showControlsAnimation = () => {
     if (controlsTimeout.current) {
       clearTimeout(controlsTimeout.current);
@@ -120,87 +106,23 @@ const ContentReaderScreen = () => {
     }).start();
   };
 
-  const hideControls = () => {
-    Animated.timing(controlsOpacity, {
-      toValue: 0,
-      duration: 200,
-      easing: Easing.out(Easing.ease),
-      useNativeDriver: true,
-    }).start(() => {
-      setShowControls(false);
-    });
-  };
-
   const handleSaveProgress = async () => {
     if (!user?.uid || !content) return;
 
-    setIsSaving(true);
-    try {
-      const userDocRef = doc(firestore, 'users', user.uid);
-      const contentRef = doc(firestore, 'contents', contentId);
-      const analyticsRef = doc(firestore, 'analytics', 'analytics');
+    router.back();
 
-      await Promise.all([
-        updateDoc(contentRef, { totalViews: increment(1) }),
-        updateDoc(analyticsRef, { views: increment(1) }),
-      ]);
-
-      const finishedBook = position === content.length;
-
-      const contentProgressDoc = doc(
-        collection(userDocRef, 'contentProgress'),
-        contentId
-      );
-
-      if (finishedBook) {
-        await Promise.all([
-          updateDoc(contentRef, { totalCompletions: increment(1) }),
-          updateDoc(analyticsRef, { completion: increment(1) }),
-        ]);
-
-        await setDoc(
-          contentProgressDoc,
-          {
-            id: contentId,
-            length: content.length,
-            position: position,
-            completions: increment(1),
-            status: 'completed',
-            lastRead: serverTimestamp(),
-            mode: 'reading',
-          },
-          { merge: true }
-        );
-
-        const coinIncrementValue = content.package === 'premium' ? 5 : 1;
-
-        await updateDoc(userDocRef, {
-          coins: increment(coinIncrementValue),
-        });
-      } else {
-        // Save reading progress (in progress)
-        await setDoc(
-          contentProgressDoc,
-          {
-            id: contentId,
-            length: content.length,
-            position,
-            status: 'in_progress',
-            lastRead: serverTimestamp(),
-            mode: 'reading',
-          },
-          { merge: true }
-        );
+    saveProgress({
+      userId: user.uid,
+      contentId,
+      content,
+      duration: content.length,
+      position,
+      mode: 'reading',
+    }).then((completed) => {
+      if (completed) {
+        showToast('Book completed! 🎉 Coins rewarded.', 'success');
       }
-    } catch (error) {
-      console.error('Error saving progress:', error);
-      showToast('Failed to save progress', 'error');
-    } finally {
-      setTimeout(() => {
-        setIsSaving(false);
-        router.back();
-      }, 500);
-    }
+    });
   };
 
   const renderLoadingSkeleton = () => {
@@ -351,7 +273,6 @@ const ContentReaderScreen = () => {
             source={{ uri: content.contentUrl, cache: true }}
             trustAllCerts={false}
             onLoadProgress={(percent) => {
-              console.log('percent', percent);
               setPdfLoadProgress(percent);
               progressAnim.setValue(percent);
             }}
@@ -430,9 +351,17 @@ const ContentReaderScreen = () => {
               Page {position} of {content.length}
             </Text>
           </View>
+          <Image
+            source={{ uri: content.thumbnail }}
+            style={{
+              width: 50,
+              height: 50,
+              borderRadius: 25,
+              objectFit: 'cover',
+            }}
+          />
         </Animated.View>
 
-        {/* Progress Bar */}
         <Animated.View
           style={[
             styles.progressContainer,
@@ -462,7 +391,7 @@ const ContentReaderScreen = () => {
             {Math.round((position / content?.length) * 100)}% Complete
           </Text>
         </Animated.View>
-        {/* Quick Page Indicator */}
+
         {!showControls && (
           <View
             style={[
@@ -477,36 +406,6 @@ const ContentReaderScreen = () => {
             </Text>
           </View>
         )}
-        {/* Saving Modal */}
-        <Modal
-          transparent={true}
-          animationType="fade"
-          visible={isSaving}
-          onRequestClose={() => {}}
-        >
-          <View style={styles.modalBackground}>
-            <GlassCard variant="elevated" style={styles.modalContainer}>
-              <View style={styles.savingLoader}>
-                <View
-                  style={[
-                    styles.savingSpinner,
-                    { borderColor: theme.colors.primary + '20' },
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.savingSpinnerInner,
-                      { borderColor: theme.colors.primary },
-                    ]}
-                  />
-                </View>
-                <Text style={[styles.modalText, { color: theme.colors.text }]}>
-                  Saving your progress...
-                </Text>
-              </View>
-            </GlassCard>
-          </View>
-        </Modal>
       </View>
     </BackgroundWrapper>
   );

@@ -5,7 +5,7 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { Input } from '@/components/ui/Input';
 import { useTheme } from '@/providers/ThemeProvider';
 import React from 'react';
-import { Linking, Text } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 
 const HelpAndSupport = () => {
   const { theme } = useTheme();
@@ -27,37 +27,39 @@ const HelpAndSupport = () => {
     <BackgroundWrapper>
       <Back title="Support" />
       <GlassCard style={{ padding: theme.padding.appPadding }}>
-        <Text
-          style={{
-            marginTop: 10,
-            color: 'white',
-            marginBottom: 10,
-          }}
-        >
-          Subject:
-        </Text>
-        <Input
-          value={subjectInput}
-          onChangeText={(text) => setSubjectInput(text)}
-          placeholder="Subject"
-        />
+        <View style={{ paddingBottom: 16 }}>
+          <Text
+            style={{
+              marginTop: 10,
+              color: 'white',
+              marginBottom: 10,
+            }}
+          >
+            Subject:
+          </Text>
+          <Input
+            value={subjectInput}
+            onChangeText={(text) => setSubjectInput(text)}
+            placeholder="Subject"
+          />
 
-        <Text style={{ marginTop: 10, color: 'white', marginBottom: 10 }}>
-          Message:
-        </Text>
-        <Input
-          multiline
-          value={messageInput}
-          onChangeText={(text) => setMessageInput(text)}
-          textAlignVertical="top"
-          placeholder="Type your message"
-        />
-        <Button
-          title={'Submit Request'}
-          onPress={handleHelp}
-          disabled={!subjectInput || !messageInput}
-          size="small"
-        />
+          <Text style={{ marginTop: 10, color: 'white', marginBottom: 10 }}>
+            Message:
+          </Text>
+          <Input
+            multiline
+            value={messageInput}
+            onChangeText={(text) => setMessageInput(text)}
+            textAlignVertical="top"
+            placeholder="Type your message"
+          />
+          <Button
+            title={'Submit Request'}
+            onPress={handleHelp}
+            disabled={!subjectInput || !messageInput}
+            size="small"
+          />
+        </View>
       </GlassCard>
     </BackgroundWrapper>
   );

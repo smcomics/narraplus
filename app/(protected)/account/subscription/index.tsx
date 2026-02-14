@@ -73,7 +73,8 @@ export default function SubscriptionScreen() {
                 key={plan.id}
                 plan={plan}
                 isCurrent={
-                  profile?.subscription?.planId === plan?.paystackPlanCode
+                  profile?.subscription?.planId === plan?.paystackPlanCode &&
+                  profile?.subscription.status === 'active'
                 }
                 isRecommended={plan.mostPopular}
                 onSelect={() => handleSubscribe(plan)}

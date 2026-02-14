@@ -16,7 +16,6 @@ import { SubscriptionPill } from '@/components/home/SubscriptionPill';
 import UserProfileHeader from '@/components/home/UserProfileHeader';
 import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
 import { FeaturedContentSkeleton } from '@/components/skeleton/FeatureContentSkeleton';
-import { useProfile } from '@/providers/ProfileProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { Collection, Content, ContentProgress } from '@/types/content.type';
 import { router } from 'expo-router';
@@ -48,14 +47,13 @@ export default function Main({
   type: 'reading' | 'watching';
 }) {
   const { theme } = useTheme();
-  const { profile } = useProfile();
   const getItemLayout = useCallback(
     (_: any, index: number) => ({
       length: CARD_TOTAL_WIDTH,
       offset: CARD_TOTAL_WIDTH * index,
       index,
     }),
-    []
+    [],
   );
 
   const isLoading = loading[type] ?? false;
@@ -130,7 +128,7 @@ export default function Main({
         </HomeSection>
       );
     },
-    [theme]
+    [theme],
   );
 
   return (

@@ -37,7 +37,7 @@ export const PostMedia: React.FC<PostMediaProps> = ({ media }) => {
             style={styles.imageContainer}
           >
             <Image
-              source={{ uri: item.url }}
+              source={{ uri: item.uri }}
               style={styles.image}
               contentFit="cover"
               transition={300}
@@ -61,7 +61,7 @@ export const PostMedia: React.FC<PostMediaProps> = ({ media }) => {
           </TouchableOpacity>
 
           <Image
-            source={{ uri: media[selectedImage]?.url }}
+            source={{ uri: media[selectedImage]?.uri }}
             style={styles.fullscreenImage}
             contentFit="contain"
           />

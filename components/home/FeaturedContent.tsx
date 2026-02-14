@@ -12,7 +12,6 @@ const FeaturedContent = ({ content }: { content: Content }) => {
   const { theme } = useTheme();
   const { isPremium } = useProfile();
 
-  // Format numbers for display
   const formatNumber = (num: number) => {
     if (num >= 1000) return `${(num / 1000).toFixed(1)}k`;
     return num.toString();
@@ -95,7 +94,7 @@ const FeaturedContent = ({ content }: { content: Content }) => {
                 </Text>
               </View>
 
-              <View style={styles.statItem}>
+              {/* <View style={styles.statItem}>
                 <Ionicons
                   name="checkmark-circle"
                   size={14}
@@ -109,7 +108,7 @@ const FeaturedContent = ({ content }: { content: Content }) => {
                 >
                   {formatNumber(content.totalCompletions || 0)} completed
                 </Text>
-              </View>
+              </View> */}
 
               <View style={styles.statItem}>
                 <Ionicons

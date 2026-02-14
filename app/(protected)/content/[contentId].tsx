@@ -5,7 +5,7 @@ import GetSmCoinButton from '@/components/GetSmCoinButton';
 import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
 import ContentDetailSkeleton from '@/components/skeleton/ContentDetailSkeleton';
 import { Button } from '@/components/ui/Button';
-import { useCategory } from '@/providers/CategoryProvider';
+import { SKIP_WITH_COIN_COST } from '@/constant/config';
 import { useContent } from '@/providers/ContentProvider';
 import { useProfile } from '@/providers/ProfileProvider';
 import { useTheme } from '@/providers/ThemeProvider';
@@ -15,8 +15,12 @@ import { Content } from '@/types/content.type';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Share, StatusBar, StyleSheet, View } from 'react-native';
+import { InterstitialAd, TestIds } from 'react-native-google-mobile-ads';
 
 const HEADER_MAX_HEIGHT = 300;
+const interstitialAdUnitId = __DEV__
+  ? TestIds.INTERSTITIAL
+  : 'ca-app-pub-1115499314550450/5516302167';
 
 const ContentDetailScreen = () => {
   const params = useLocalSearchParams();
@@ -26,11 +30,15 @@ const ContentDetailScreen = () => {
   const [content, setContent] = useState<Content | null>(null);
   const [loading, setLoading] = useState(true);
   const scrollY = useRef(new Animated.Value(0)).current;
-  const { fetchContentById, inProgress } = useContent();
+  const { fetchContentById, progressReading, progressWatching } = useContent();
+  const { updateProfile, profile } = useProfile();
   const { showToast } = useToast();
   const [showAdGate, setShowAdGate] = useState(false);
-  const { isReadingType } = useCategory();
   const { isPremium } = useProfile();
+  const preloadedAd = useRef<InterstitialAd | null>(null);
+
+  const inProgress =
+    content?.mode === 'reading' ? progressReading : progressWatching;
 
   useEffect(() => {
     const fetchContent = async () => {
@@ -56,6 +64,12 @@ const ContentDetailScreen = () => {
       fetchContent();
     }
   }, [contentId]);
+
+  useEffect(() => {
+    const ad = InterstitialAd.createForAdRequest(interstitialAdUnitId);
+    ad.load();
+    preloadedAd.current = ad;
+  }, []);
 
   const handleStart = () => {
     if (content) {
@@ -84,8 +98,9 @@ const ContentDetailScreen = () => {
     if (!content) return;
 
     try {
+      const shareLink = 'https://smcomicsapp.com/content';
       await Share.share({
-        message: `Check out "${content?.title}" by ${content?.author} on our content app!`,
+        message: `${shareLink}/${content.id}`,
         url: content?.thumbnail,
         title: content?.title,
       });
@@ -113,7 +128,20 @@ const ContentDetailScreen = () => {
   };
 
   const handleSkipWithCoin = () => {
+    if (!profile) {
+      showToast('User profile not found', 'error');
+      return;
+    }
+
+    if (profile.coins < SKIP_WITH_COIN_COST) {
+      showToast('Not enough SM Coins to skip the ad', 'warning');
+      return;
+    }
+
     setShowAdGate(false);
+    updateProfile({
+      coins: profile.coins - SKIP_WITH_COIN_COST,
+    });
     proceed();
   };
 
@@ -143,7 +171,7 @@ const ContentDetailScreen = () => {
         ]}
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: false }
+          { useNativeDriver: false },
         )}
         scrollEventThrottle={16}
       >
@@ -178,8 +206,8 @@ const ContentDetailScreen = () => {
             content.package === 'premium' && !isPremium
               ? 'Subscribe To View'
               : contentInUserProgress
-              ? 'Continue'
-              : 'Start'
+                ? 'Continue'
+                : 'Start'
           }
           icon={
             content.package === 'premium' && !isPremium ? 'lock-closed' : 'book'
@@ -194,6 +222,7 @@ const ContentDetailScreen = () => {
         onAdComplete={handleAdComplete}
         onSkipWithCoin={handleSkipWithCoin}
         onClose={() => setShowAdGate(false)}
+        preloadedAd={preloadedAd.current ?? undefined}
       />
     </BackgroundWrapper>
   );

@@ -1,4 +1,3 @@
-import { useProfile } from '@/providers/ProfileProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { ContentProgress } from '@/types/content.type';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,13 +11,11 @@ const ProgressContentCard = ({
   contentsInProgress: ContentProgress;
 }) => {
   const { theme } = useTheme();
-  const { isPremium } = useProfile();
-  const content = contentsInProgress.content;
+
   const percentage = Math.round(
-    (contentsInProgress.position / contentsInProgress.length) * 100
+    (contentsInProgress.position / contentsInProgress.length) * 100,
   );
 
-  const noAccess = content?.package === 'premium' && !isPremium;
   const isReadingType = contentsInProgress.mode === 'reading';
 
   return (
@@ -28,14 +25,13 @@ const ProgressContentCard = ({
           <Image
             source={{
               uri:
-                content?.thumbnail ||
+                contentsInProgress?.thumbnail ||
                 'https://via.placeholder.com/300x450?text=No+Image',
             }}
             style={styles.progressContentImage}
             resizeMode="cover"
           />
 
-          {/* Progress Bar */}
           <View style={styles.progressBarContainer}>
             <View
               style={[
@@ -56,15 +52,33 @@ const ProgressContentCard = ({
                 ]}
               />
             </View>
-            <Text
-              style={[
-                styles.progressText,
-                { color: theme.colors.textSecondary },
-              ]}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
             >
-              {contentsInProgress?.position || 0}/{contentsInProgress.length} •{' '}
-              {percentage || 0}%
-            </Text>
+              <Text
+                style={[
+                  styles.progressText,
+                  { color: theme.colors.textSecondary },
+                ]}
+              >
+                {contentsInProgress?.position.toFixed(0) || 0}
+                {isReadingType ? 'p' : 's'} /{' '}
+                {contentsInProgress.length.toFixed(0)}
+                {isReadingType ? 'p' : 's'}
+              </Text>
+              <Text
+                style={[
+                  styles.progressText,
+                  { color: theme.colors.textSecondary },
+                ]}
+              >
+                {percentage || 0}% {isReadingType ? 'read' : 'watched'}
+              </Text>
+            </View>
           </View>
 
           <View style={styles.progressCardContent}>
@@ -75,25 +89,24 @@ const ProgressContentCard = ({
               ]}
               numberOfLines={1}
             >
-              {content?.title}
+              {contentsInProgress?.title}
             </Text>
 
             <TouchableOpacity
               style={[
                 styles.continueButton,
                 {
-                  backgroundColor: noAccess
-                    ? theme.colors.disabled
-                    : theme.colors.primary,
+                  backgroundColor: theme.colors.primary,
                 },
               ]}
-              onPress={() => router.push(`/(protected)/content/${content?.id}`)}
-              disabled={noAccess}
+              onPress={() =>
+                router.push(`/(protected)/content/${contentsInProgress?.id}`)
+              }
             >
               <Text
                 style={[styles.continueText, { color: theme.colors.fillText }]}
               >
-                {noAccess ? 'Subscribe To Continue' : 'Continue'}
+                {'Continue'}
               </Text>
               <Ionicons
                 name={isReadingType ? 'book' : 'play'}
