@@ -1,0 +1,71 @@
+{
+  "cli": {
+    "version": ">= 3.15.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "development"
+    },
+    "development-simulator": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      },
+      "channel": "development-simulator"
+    },
+    "preview": {
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "preview",
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyCzeQTfF8itIdc7QVZwYu1dE0sb1HxuYH8",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "sm-comics.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "sm-comics",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "sm-comics.appspot.com",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "979644002209",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:979644002209:web:bdabe91fdb1827428d65e0",
+        "EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID": "G-BLW93MLN45",
+        "EXPO_PUBLIC_FIREBASE_IOS_CLIENT_ID": "979644002209-fnmjal1anqksb6j506lu79ocmsdpfkj4.apps.googleusercontent.com",
+        "EXPO_PUBLIC_FIREBASE_ANDROID_CLIENT_ID": "979644002209-u7ea0uemt943f5d3aj94qijudighae2v.apps.googleusercontent.com",
+        "EXPO_PUBLIC_PAYSTACK_PUBLIC_SECRETE_KEY": "pk_live_338ed40dece3448aa00b24e2023619b142d0d705"
+      }
+    },
+    "preview2": {
+      "android": {
+        "gradleCommand": ":app:assembleRelease"
+      },
+      "channel": "preview2"
+    },
+    "preview3": {
+      "developmentClient": true,
+      "channel": "preview3"
+    },
+    "production": {
+      "channel": "production",
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyCzeQTfF8itIdc7QVZwYu1dE0sb1HxuYH8",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "sm-comics.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "sm-comics",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "sm-comics.appspot.com",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "979644002209",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:979644002209:web:bdabe91fdb1827428d65e0",
+        "EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID": "G-BLW93MLN45",
+        "EXPO_PUBLIC_FIREBASE_IOS_CLIENT_ID": "979644002209-fnmjal1anqksb6j506lu79ocmsdpfkj4.apps.googleusercontent.com",
+        "EXPO_PUBLIC_FIREBASE_ANDROID_CLIENT_ID": "979644002209-u7ea0uemt943f5d3aj94qijudighae2v.apps.googleusercontent.com",
+        "EXPO_PUBLIC_PAYSTACK_PUBLIC_SECRETE_KEY": "pk_live_338ed40dece3448aa00b24e2023619b142d0d705"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./assets/sKey/sm-comics-2785b1ce1f33.json",
+        "track": "internal"
+      }
+    }
+  }
+}
