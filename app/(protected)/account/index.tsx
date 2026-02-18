@@ -1,24 +1,24 @@
 // app/(tabs)/account.tsx
-import About from '@/components/account/About';
-import ReferralModal from '@/components/account/ReferModal';
-import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
-import { GlassCard } from '@/components/ui/GlassCard';
-import { auth } from '@/firebase';
-import { useAuth } from '@/providers/AuthProvider';
-import { useNotification } from '@/providers/NotificationProvider';
-import { useProfile } from '@/providers/ProfileProvider';
-import { useTheme } from '@/providers/ThemeProvider';
-import { DarkTheme } from '@/theme/theme';
+import About from "@/components/account/About";
+import ReferralModal from "@/components/account/ReferModal";
+import { BackgroundWrapper } from "@/components/layout/BackgroundWrapper";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { auth } from "@/firebase";
+import { useAuth } from "@/providers/AuthProvider";
+import { useNotification } from "@/providers/NotificationProvider";
+import { useProfile } from "@/providers/ProfileProvider";
+import { useTheme } from "@/providers/ThemeProvider";
+import { DarkTheme } from "@/theme/theme";
 import {
   AntDesign,
   FontAwesome,
   FontAwesome5,
   Ionicons,
   MaterialCommunityIcons,
-} from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { signOut } from 'firebase/auth';
-import React, { useState } from 'react';
+} from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { signOut } from "firebase/auth";
+import React, { useState } from "react";
 import {
   Image,
   Modal,
@@ -27,80 +27,80 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from 'react-native';
+} from "react-native";
 
 const menuItems = [
   {
-    key: 'coins',
-    title: 'Narra Coins',
-    subtext: 'Earn coins as you read and watch animations',
+    key: "coins",
+    title: "Narra Coins",
+    subtext: "Earn coins as you read and watch animations",
     icon: (
       <FontAwesome5 name="coins" size={20} color={DarkTheme.colors.primary} />
     ),
-    navigation: 'sm',
+    navigation: "sm",
   },
   {
-    key: 'bookmarks',
-    title: 'My Bookmarks',
-    subtext: 'View all your bookmarks',
+    key: "bookmarks",
+    title: "My Bookmarks",
+    subtext: "View all your bookmarks",
     icon: (
       <MaterialCommunityIcons
         name="bookmark-multiple-outline"
         size={20}
-        color={'#4CAF50'}
+        color={"#4CAF50"}
       />
     ),
-    navigation: 'bookmark',
+    navigation: "bookmark",
   },
   {
-    key: 'support',
-    title: 'Help & Support',
-    subtext: 'Get support whenever you need it',
-    icon: <AntDesign name="question-circle" size={20} color={'#7E8EE9'} />,
-    navigation: 'support',
+    key: "support",
+    title: "Help & Support",
+    subtext: "Get support whenever you need it",
+    icon: <AntDesign name="question-circle" size={20} color={"#7E8EE9"} />,
+    navigation: "support",
   },
   {
-    key: 'notification',
-    title: 'Notifications',
-    subtext: 'View all your notifications',
+    key: "notification",
+    title: "Notifications",
+    subtext: "View all your notifications",
     icon: (
       <MaterialCommunityIcons
         name="bell-outline"
         size={20}
-        color={'#600505ff'}
+        color={"#600505ff"}
       />
     ),
-    navigation: 'notifications',
+    navigation: "notifications",
   },
   {
-    key: 'refer',
-    title: 'Refer a Friend',
-    subtext: 'Get your friend to join the tribers community',
-    icon: <FontAwesome5 name="handshake" size={20} color={'#FFA726'} />,
-    navigation: '',
+    key: "refer",
+    title: "Refer a Friend",
+    subtext: "Get your friend to join the tribers community",
+    icon: <FontAwesome5 name="handshake" size={20} color={"#FFA726"} />,
+    navigation: "",
   },
   {
-    key: 'about',
-    title: 'About Narraplus',
-    subtext: 'Get to know about us and what we stand for',
-    icon: <AntDesign name="info-circle" size={20} color={'#6E3BD9'} />,
-    navigation: '',
+    key: "about",
+    title: "About Narraplus",
+    subtext: "Get to know about us and what we stand for",
+    icon: <AntDesign name="info-circle" size={20} color={"#6E3BD9"} />,
+    navigation: "",
   },
 ];
 
 const accountItems = [
   {
-    key: 'sub',
-    title: 'Subscription',
-    subtext: 'Manage your subscription',
+    key: "sub",
+    title: "Subscription",
+    subtext: "Manage your subscription",
     icon: (
       <MaterialCommunityIcons
         name="rotate-3d-variant"
         size={20}
-        color={'#A759A2'}
+        color={"#A759A2"}
       />
     ),
-    navigation: 'subscription',
+    navigation: "subscription",
   },
   // {
   //   key: 'settings',
@@ -110,11 +110,11 @@ const accountItems = [
   //   navigation: 'settings',
   // },
   {
-    key: 'logOut',
-    title: 'Log Out',
-    subtext: 'Log out of your account',
-    icon: <FontAwesome name="sign-out" size={20} color={'#D00202'} />,
-    navigation: '',
+    key: "logOut",
+    title: "Log Out",
+    subtext: "Log out of your account",
+    icon: <FontAwesome name="sign-out" size={20} color={"#D00202"} />,
+    navigation: "",
   },
 ];
 
@@ -127,14 +127,14 @@ export default function AccountScreen() {
   const [modalVisible, setModalVisible] = useState<{
     visible: boolean;
     type: string;
-  }>({ visible: false, type: '' });
+  }>({ visible: false, type: "" });
 
   const handleItemPress = (item: any) => {
-    if (item.key === 'logOut') {
+    if (item.key === "logOut") {
       signOut(auth);
-      router.replace('/login');
+      router.replace("/login");
     } else if (item.navigation) {
-      if (item.key === 'notification') {
+      if (item.key === "notification") {
         router.push(`/(protected)/${item.navigation}` as any);
         return;
       }
@@ -147,12 +147,12 @@ export default function AccountScreen() {
   const renderMenuItem = (
     item: any,
     index: number,
-    isAccountSection = false
+    isAccountSection = false,
   ) => {
     // Check if this is the notification item and if there are unread notifications
-    const isNotificationItem = item.key === 'notification';
+    const isNotificationItem = item.key === "notification";
     const hasUnreadNotifications = notifications.some(
-      (notification) => !notification.read
+      (notification) => !notification.read,
     );
 
     return (
@@ -178,7 +178,7 @@ export default function AccountScreen() {
                 <View style={styles.notificationBadge}>
                   <Text style={styles.badgeText}>
                     {notifications.filter((n) => !n.read).length > 9
-                      ? '9+'
+                      ? "9+"
                       : notifications.filter((n) => !n.read).length}
                   </Text>
                 </View>
@@ -247,12 +247,12 @@ export default function AccountScreen() {
             <View
               style={[
                 styles.avatarContainer,
-                { backgroundColor: theme.colors.primary + '40' },
+                { backgroundColor: theme.colors.primary + "40" },
               ]}
             >
               <Image
                 source={{
-                  uri: profile?.photoURL || 'https://via.placeholder.com/80',
+                  uri: profile?.photoURL || "https://via.placeholder.com/80",
                 }}
                 style={styles.avatar}
               />
@@ -266,7 +266,7 @@ export default function AccountScreen() {
 
             <View style={styles.userInfo}>
               <Text style={[styles.userName, { color: theme.colors.text }]}>
-                {user?.displayName || 'Anonymous User'}
+                {user?.displayName || "Anonymous User"}
               </Text>
               <Text
                 style={[
@@ -275,16 +275,16 @@ export default function AccountScreen() {
                 ]}
                 numberOfLines={1}
               >
-                {user?.email || 'No email provided'}
+                {user?.email || "No email provided"}
               </Text>
             </View>
 
             <TouchableOpacity
               style={[
                 styles.editButton,
-                { backgroundColor: theme.colors.primary + '20' },
+                { backgroundColor: theme.colors.primary + "20" },
               ]}
-              onPress={() => router.push('/account/edit-profile')}
+              onPress={() => router.push("/account/edit-profile")}
             >
               <AntDesign name="edit" size={16} color={theme.colors.primary} />
             </TouchableOpacity>
@@ -318,13 +318,13 @@ export default function AccountScreen() {
         <View
           style={{
             flex: 1,
-            justifyContent: 'flex-end',
-            backgroundColor: '#00000091',
+            justifyContent: "flex-end",
+            backgroundColor: "#00000091",
           }}
         >
           <View
             style={{
-              height: '80%',
+              height: "80%",
               backgroundColor: theme.colors.surfaceVariant,
               borderTopRightRadius: 10,
               borderTopLeftRadius: 10,
@@ -332,18 +332,18 @@ export default function AccountScreen() {
             }}
           >
             <TouchableOpacity
-              style={{ alignItems: 'center', marginBottom: 10 }}
-              onPress={() => setModalVisible({ visible: false, type: '' })}
+              style={{ alignItems: "center", marginBottom: 10 }}
+              onPress={() => setModalVisible({ visible: false, type: "" })}
             >
               <Ionicons
                 name="arrow-back"
                 size={28}
-                style={{ alignSelf: 'flex-start' }}
-                color={'white'}
+                style={{ alignSelf: "flex-start" }}
+                color={"white"}
               />
             </TouchableOpacity>
-            {modalVisible.type === 'about' && <About />}
-            {modalVisible.type === 'refer' && <ReferralModal />}
+            {modalVisible.type === "about" && <About />}
+            {modalVisible.type === "refer" && <ReferralModal />}
           </View>
         </View>
       </Modal>
@@ -359,23 +359,23 @@ const styles = StyleSheet.create({
     padding: DarkTheme.padding.glass,
   },
   profileContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   avatarContainer: {
-    position: 'relative',
+    position: "relative",
     width: 80,
     height: 80,
     borderRadius: 40,
     marginRight: 16,
   },
   avatar: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
     borderRadius: 40,
   },
   statusIndicator: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 2,
     right: 2,
     width: 16,
@@ -400,28 +400,28 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   coinsCard: {
     borderRadius: DarkTheme.radius.appRadius,
     padding: 20,
   },
   coinsContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   coinsInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   coinsIcon: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginRight: 12,
   },
   coinsLabel: {
@@ -459,27 +459,27 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   menuItemContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   iconContainerWithBadge: {
-    position: 'relative',
+    position: "relative",
   },
   iconContainer: {
     width: 44,
     height: 44,
     borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginRight: 16,
   },
   menuTextContainer: {
     flex: 1,
   },
   titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 2,
   },
   menuTitle: {
@@ -499,31 +499,31 @@ const styles = StyleSheet.create({
   },
   arrowContainer: {
     marginLeft: 8,
-    position: 'relative',
+    position: "relative",
   },
   // Notification badge styles
   notificationBadge: {
-    position: 'absolute',
+    position: "absolute",
     top: -4,
     right: -4,
-    backgroundColor: '#FF3B30', // Red color for badge
+    backgroundColor: "#FF3B30", // Red color for badge
     borderRadius: 10,
     minWidth: 20,
     height: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     zIndex: 1,
     borderWidth: 2,
     borderColor: DarkTheme.colors.background,
   },
   badgeText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 10,
     fontFamily: DarkTheme.typography.fonts.semiBold,
     paddingHorizontal: 4,
   },
   smallIndicator: {
-    position: 'absolute',
+    position: "absolute",
     top: -2,
     right: -2,
     width: 8,
@@ -531,7 +531,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   footer: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingVertical: 24,
   },
   versionText: {
@@ -540,64 +540,64 @@ const styles = StyleSheet.create({
   },
 
   headerIcon: {
-    backgroundColor: '#333',
+    backgroundColor: "#333",
     width: 80,
     height: 80,
     borderRadius: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 20,
   },
   iconImage: {
     width: 50,
     height: 50,
-    resizeMode: 'contain',
+    resizeMode: "contain",
   },
   title: {
-    color: '#fff',
+    color: "#fff",
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginBottom: 10,
-    textAlign: 'center',
+    textAlign: "center",
   },
   description: {
-    color: '#aaa',
+    color: "#aaa",
     fontSize: 14,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: 20,
   },
   referralContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#333',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#333",
     borderRadius: 6,
     marginBottom: 20,
-    width: '100%',
+    width: "100%",
     padding: 10,
   },
   referralInput: {
     flex: 1,
-    color: '#fff',
+    color: "#fff",
     fontSize: 14,
   },
   copyButton: {
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
     paddingHorizontal: 10,
   },
   copyText: {
-    color: '#ff007a',
-    fontWeight: 'bold',
+    color: "#ff007a",
+    fontWeight: "bold",
   },
   shareButton: {
     backgroundColor: DarkTheme.colors.primary,
-    width: '100%',
+    width: "100%",
     paddingVertical: 12,
     borderRadius: 10,
-    alignItems: 'center',
+    alignItems: "center",
   },
   shareText: {
-    color: '#fff',
-    fontWeight: 'bold',
+    color: "#fff",
+    fontWeight: "bold",
     fontSize: 16,
   },
 });

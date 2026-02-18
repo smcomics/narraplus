@@ -1,28 +1,28 @@
-import { Theme } from '@/types/theme.type';
-import { StatusBar } from 'react-native';
+import { Theme } from "@/types/theme.type";
+import { Platform, StatusBar } from "react-native";
 
 export const DarkTheme: Theme = {
   colors: {
     // primary: '#3c0009',
-    primary: '#e7b70a',
-    fillText: '#000000',
-    primaryLight: '#5c0013',
-    primaryDark: '#1a0004',
-    secondary: '#3c0009',
-    background: '#000000',
-    surface: 'rgba(40, 0, 8, 0.8)',
-    surfaceVariant: '#1a0a0d',
-    error: '#dc2626',
-    text: '#FFFFFF',
-    textSecondary: '#CCCCCC',
-    textTertiary: '#888888',
-    onPrimary: '#FFFFFF',
-    onBackground: '#FFFFFF',
-    onSurface: '#FFFFFF',
-    success: '#16a34a',
-    warning: '#f59e0b',
-    info: '#3b82f6',
-    disabled: '#6b7280',
+    primary: "#e7b70a",
+    fillText: "#000000",
+    primaryLight: "#5c0013",
+    primaryDark: "#1a0004",
+    secondary: "#3c0009",
+    background: "#000000",
+    surface: "rgba(40, 0, 8, 0.8)",
+    surfaceVariant: "#1a0a0d",
+    error: "#dc2626",
+    text: "#FFFFFF",
+    textSecondary: "#CCCCCC",
+    textTertiary: "#888888",
+    onPrimary: "#FFFFFF",
+    onBackground: "#FFFFFF",
+    onSurface: "#FFFFFF",
+    success: "#16a34a",
+    warning: "#f59e0b",
+    info: "#3b82f6",
+    disabled: "#6b7280",
   },
   spacing: {
     xs: 4,
@@ -42,11 +42,11 @@ export const DarkTheme: Theme = {
   },
   typography: {
     fonts: {
-      regular: 'Fredoka_400Regular',
-      light: 'Fredoka_300Light',
-      medium: 'Fredoka_500Medium',
-      semiBold: 'Fredoka_600SemiBold',
-      bold: 'Fredoka_600SemiBold',
+      regular: "Fredoka_400Regular",
+      light: "Fredoka_300Light",
+      medium: "Fredoka_500Medium",
+      semiBold: "Fredoka_600SemiBold",
+      bold: "Fredoka_600SemiBold",
     },
     sizes: {
       h1: 32,
@@ -59,7 +59,7 @@ export const DarkTheme: Theme = {
   },
   effects: {
     shadow: {
-      shadowColor: '#000',
+      shadowColor: "#000",
       shadowOffset: {
         width: 0,
         height: 4,
@@ -69,7 +69,7 @@ export const DarkTheme: Theme = {
       elevation: 8,
     },
     glow: {
-      shadowColor: '#3c0009',
+      shadowColor: "#3c0009",
       shadowOffset: {
         width: 0,
         height: 0,
@@ -81,7 +81,10 @@ export const DarkTheme: Theme = {
   },
   padding: {
     appPadding: 10,
-    paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + 10 : 10,
+    paddingTop: Platform.select({
+      android: StatusBar.currentHeight ? StatusBar.currentHeight + 10 : 10,
+      ios: 50,
+    }),
     glass: 16,
   },
   radius: {

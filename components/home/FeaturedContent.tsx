@@ -1,12 +1,12 @@
-import { useProfile } from '@/providers/ProfileProvider';
-import { useTheme } from '@/providers/ThemeProvider';
-import { DarkTheme } from '@/theme/theme';
-import { Content } from '@/types/content.type';
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Button } from '../ui/Button';
-import Rating from '../ui/Rating';
+import { useProfile } from "@/providers/ProfileProvider";
+import { useTheme } from "@/providers/ThemeProvider";
+import { DarkTheme } from "@/theme/theme";
+import { Content } from "@/types/content.type";
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Button } from "../ui/Button";
+import Rating from "../ui/Rating";
 
 const FeaturedContent = ({ content }: { content: Content }) => {
   const { theme } = useTheme();
@@ -17,8 +17,8 @@ const FeaturedContent = ({ content }: { content: Content }) => {
     return num.toString();
   };
 
-  const noAccess = content.package === 'premium' && !isPremium;
-  const isReadingType = content.mode === 'reading';
+  const noAccess = content.package === "premium" && !isPremium;
+  const isReadingType = content.mode === "reading";
 
   return (
     <View style={styles.featuredSection}>
@@ -48,7 +48,7 @@ const FeaturedContent = ({ content }: { content: Content }) => {
           {/* Header with Bookmark */}
           <View style={styles.featuredHeader}>
             <View style={styles.featuredBadges}>
-              {content.package === 'premium' && (
+              {content.package === "premium" && (
                 <View
                   style={[
                     styles.premiumBadge,
@@ -122,7 +122,7 @@ const FeaturedContent = ({ content }: { content: Content }) => {
                     { color: theme.colors.textSecondary },
                   ]}
                 >
-                  {content.length || 0} {isReadingType ? 'pages' : 'minutes'}
+                  {content.length || 0} {isReadingType ? "pages" : "minutes"}
                 </Text>
               </View>
             </View>
@@ -145,7 +145,7 @@ const FeaturedContent = ({ content }: { content: Content }) => {
                   key={index}
                   style={[
                     styles.genreBadge,
-                    { backgroundColor: theme.colors.primary + '30' },
+                    { backgroundColor: theme.colors.primary + "30" },
                   ]}
                 >
                   <Text
@@ -176,14 +176,14 @@ const FeaturedContent = ({ content }: { content: Content }) => {
             onPress={() => router.push(`/(protected)/content/${content.id}`)}
             title={
               noAccess
-                ? 'Subscribe To View'
+                ? "Subscribe To View"
                 : isReadingType
-                ? 'Read Now'
-                : 'Watch Now'
+                  ? "Read Now"
+                  : "Watch Now"
             }
             size="small"
             icon={
-              noAccess ? 'lock-closed' : isReadingType ? 'book' : 'play-circle'
+              noAccess ? "lock-closed" : isReadingType ? "book" : "play-circle"
             }
             disabled={noAccess}
           />
@@ -201,63 +201,63 @@ const styles = StyleSheet.create({
     gap: DarkTheme.gap,
   },
   sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   sectionTitle: {
     fontSize: 22,
-    fontFamily: 'Fredoka_700Bold',
+    fontFamily: "Fredoka_700Bold",
   },
   featuredCard: {
     borderRadius: DarkTheme.radius.appRadius,
-    overflow: 'hidden',
+    overflow: "hidden",
     height: 400,
-    position: 'relative',
+    position: "relative",
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: "rgba(255, 255, 255, 0.1)",
   },
   featuredImage: {
-    width: '100%',
-    height: '100%',
-    position: 'absolute',
+    width: "100%",
+    height: "100%",
+    position: "absolute",
   },
   featuredContent: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
     padding: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    backgroundColor: "rgba(0, 0, 0, 0.85)",
     borderTopLeftRadius: DarkTheme.radius.appRadius,
     borderTopRightRadius: DarkTheme.radius.appRadius,
   },
   featuredHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     marginBottom: 16,
   },
   featuredBadges: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
   },
   premiumBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
     gap: 4,
   },
   premiumText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 11,
     fontFamily: DarkTheme.typography.fonts.semiBold,
   },
   ratingBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
@@ -286,14 +286,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   featuredStats: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     marginBottom: 12,
     gap: 8,
   },
   statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
   },
   statText: {
@@ -307,8 +307,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   genreContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 6,
     marginBottom: 12,
   },
@@ -322,8 +322,8 @@ const styles = StyleSheet.create({
     fontFamily: DarkTheme.typography.fonts.medium,
   },
   ratingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
   },
 
@@ -332,15 +332,15 @@ const styles = StyleSheet.create({
     fontFamily: DarkTheme.typography.fonts.regular,
   },
   readButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     padding: 16,
     borderRadius: 16,
     gap: 8,
   },
   readButtonText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 16,
     fontFamily: DarkTheme.typography.fonts.semiBold,
   },

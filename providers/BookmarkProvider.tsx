@@ -1,12 +1,12 @@
-import { Content } from '@/types/content.type';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Content } from "@/types/content.type";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, {
   createContext,
   ReactNode,
   useContext,
   useEffect,
   useState,
-} from 'react';
+} from "react";
 
 interface BookmarkContextType {
   bookmarks: Content[];
@@ -16,14 +16,13 @@ interface BookmarkContextType {
   clearBookmarks: () => Promise<void>; // optional
 }
 
-const BOOKMARK_STORAGE_KEY = 'user_bookmarks';
+const BOOKMARK_STORAGE_KEY = "user_bookmarks";
 
 export const BookmarkContext = createContext<BookmarkContextType>({} as any);
 
 export function BookmarkProvider({ children }: { children: ReactNode }) {
   const [bookmarks, setBookmarks] = useState<Content[]>([]);
 
-  // Load saved bookmarks at app start
   useEffect(() => {
     loadBookmarks();
   }, []);
@@ -33,7 +32,7 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
       const data = await AsyncStorage.getItem(BOOKMARK_STORAGE_KEY);
       if (data) setBookmarks(JSON.parse(data));
     } catch (e) {
-      console.error('Failed to load bookmarks:', e);
+      console.error("Failed to load bookmarks:", e);
     }
   };
 

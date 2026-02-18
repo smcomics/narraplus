@@ -21,6 +21,12 @@ web:
 build-dev:
 	eas build --platform $(PLATFORM) --profile development
 
+run-ios-device:
+	npx expo run:ios --device
+
+build-dev-ios:
+	eas build --platform ios --profile development-simulator
+
 build-preview:
 	eas build --platform $(PLATFORM) --profile preview
 

@@ -1,16 +1,16 @@
-import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
-import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
-import { Button } from '@/components/ui/Button';
-import { GlassCard } from '@/components/ui/GlassCard';
-import { Input } from '@/components/ui/Input';
-import { auth } from '@/firebase';
-import { useTheme } from '@/providers/ThemeProvider';
-import { useToast } from '@/providers/ToastProvider';
-import { DarkTheme } from '@/theme/theme';
-import { router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import React, { useState } from 'react';
+import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+import { BackgroundWrapper } from "@/components/layout/BackgroundWrapper";
+import { Button } from "@/components/ui/Button";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { Input } from "@/components/ui/Input";
+import { auth } from "@/firebase";
+import { useTheme } from "@/providers/ThemeProvider";
+import { useToast } from "@/providers/ToastProvider";
+import { DarkTheme } from "@/theme/theme";
+import { router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import React, { useState } from "react";
 import {
   Image,
   KeyboardAvoidingView,
@@ -20,18 +20,18 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from 'react-native';
+} from "react-native";
 
 WebBrowser.maybeCompleteAuthSession();
 
 export default function LoginScreen() {
   const { theme } = useTheme();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>(
-    {}
+    {},
   );
   const { showToast } = useToast();
 
@@ -39,15 +39,15 @@ export default function LoginScreen() {
     const newErrors: { email?: string; password?: string } = {};
 
     if (!email) {
-      newErrors.email = 'Email is required';
+      newErrors.email = "Email is required";
     } else if (!/\S+@\S+\.\S+/.test(email)) {
-      newErrors.email = 'Email is invalid';
+      newErrors.email = "Email is invalid";
     }
 
     if (!password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = "Password is required";
     } else if (password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+      newErrors.password = "Password must be at least 6 characters";
     }
 
     setErrors(newErrors);
@@ -62,18 +62,18 @@ export default function LoginScreen() {
       const userResponse = await signInWithEmailAndPassword(
         auth,
         email,
-        password
+        password,
       );
 
       if (!userResponse.user.emailVerified) {
-        showToast('Your email is not verified', 'warning');
-        router.replace('/(auth)/verify-email');
+        showToast("Your email is not verified", "warning");
+        router.replace("/(auth)/verify-email");
       }
 
-      router.replace('/(protected)/home');
+      router.replace("/(protected)/home");
     } catch (error: any) {
-      console.error('error', error);
-      showToast(error.message || 'Login Failed', 'warning');
+      console.error("error", error);
+      showToast(error.message || "Login Failed", "warning");
       setLoading(false);
     }
   };
@@ -82,7 +82,7 @@ export default function LoginScreen() {
     <BackgroundWrapper variant="withCircles" paddingBottom={0} paddingTop={0}>
       <KeyboardAvoidingView
         style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -93,7 +93,7 @@ export default function LoginScreen() {
             {/* Logo */}
             <View style={styles.logoContainer}>
               <Image
-                source={require('@/assets/icon.png')}
+                source={require("@/assets/icon.png")}
                 style={styles.logo}
                 resizeMode="contain"
               />
@@ -133,7 +133,7 @@ export default function LoginScreen() {
 
               <TouchableOpacity
                 style={styles.forgotPassword}
-                onPress={() => router.push('/(auth)/forgot-password')}
+                onPress={() => router.push("/(auth)/forgot-password")}
               >
                 <Text
                   style={[
@@ -189,7 +189,7 @@ export default function LoginScreen() {
                   Don't have an account?
                 </Text>
                 <TouchableOpacity
-                  onPress={() => router.push('/(auth)/register')}
+                  onPress={() => router.push("/(auth)/register")}
                 >
                   <Text
                     style={[styles.signUpLink, { color: theme.colors.primary }]}
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingVertical: DarkTheme.padding.paddingTop,
     paddingHorizontal: 0,
   },
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   logoContainer: {
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 32,
   },
   logo: {
@@ -233,18 +233,18 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontFamily: DarkTheme.typography.fonts.bold,
     marginBottom: 8,
-    textAlign: 'center',
+    textAlign: "center",
   },
   subtitle: {
     fontSize: 16,
     fontFamily: DarkTheme.typography.fonts.regular,
-    textAlign: 'center',
+    textAlign: "center",
   },
   form: {
-    width: '100%',
+    width: "100%",
   },
   forgotPassword: {
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
     marginBottom: 24,
   },
   forgotPasswordText: {
@@ -255,8 +255,8 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginVertical: 24,
   },
   dividerLine: {
@@ -272,9 +272,9 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   signUpContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
     gap: 5,
   },
   signUpText: {

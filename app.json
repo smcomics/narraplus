@@ -3,7 +3,6 @@
     "name": "Narraplus",
     "slug": "sm_comics_dev",
     "version": "1.2.55",
-    "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "smcomics",
     "userInterfaceStyle": "light",
@@ -14,8 +13,17 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.simplesoul.ios.smcomicdev",
-      "requireFullScreen": true
+      "bundleIdentifier": "com.ios.narraplus",
+      "associatedDomains": ["applinks:smcomicsapp.com"],
+      "requireFullScreen": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "GADApplicationIdentifier": "ca-app-pub-1115499314550450~3417201792"
+      },
+      "config": {
+        "googleMobileAdsAppId": "ca-app-pub-1115499314550450~3417201792"
+      },
+      "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
       "versionCode": 22,
@@ -57,9 +65,7 @@
         "projectId": "20341265-383a-40fc-b571-d3298ae91b58"
       }
     },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
+    "runtimeVersion": "1.2.55",
     "updates": {
       "url": "https://u.expo.dev/20341265-383a-40fc-b571-d3298ae91b58"
     },
@@ -123,6 +129,7 @@
     "owner": "smcomicsnaija"
   },
   "react-native-google-mobile-ads": {
-    "android_app_id": "ca-app-pub-1115499314550450~3469375012"
+    "android_app_id": "ca-app-pub-1115499314550450~3469375012",
+    "ios_app_id": "ca-app-pub-1115499314550450~3417201792"
   }
 }

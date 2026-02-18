@@ -1,8 +1,9 @@
-import * as functions from 'firebase-functions';
-import { paystackApi } from './paystack.api';
+import * as functions from "firebase-functions";
+import { paystackApi } from "./paystack.api";
 
-import { admin } from '../admin';
-import { calculateNextPaymentDate } from '../utils/helper';
+import { admin } from "../admin";
+import { sendToOne } from "../pushNotification/sendToOne";
+import { calculateNextPaymentDate } from "../utils/helper";
 
 const firestore = admin.firestore();
 
@@ -12,14 +13,14 @@ export const verifyTransaction = functions.https.onCall(async (requestData) => {
 
   if (!reference) {
     throw new functions.https.HttpsError(
-      'invalid-argument',
-      'Missing transaction reference'
+      "invalid-argument",
+      "Missing transaction reference",
     );
   }
   if (!auth) {
     throw new functions.https.HttpsError(
-      'unauthenticated',
-      'Must be signed in'
+      "unauthenticated",
+      "Must be signed in",
     );
   }
 
@@ -29,16 +30,16 @@ export const verifyTransaction = functions.https.onCall(async (requestData) => {
     });
 
     const tx = res.data;
-    if (tx.status !== 'success') {
+    if (tx.status !== "success") {
       throw new functions.https.HttpsError(
-        'failed-precondition',
-        'Transaction not successful'
+        "failed-precondition",
+        "Transaction not successful",
       );
     }
 
     const { customer, paidAt, plan_object } = tx;
     const subscriptionData = {
-      status: 'active',
+      status: "active",
       plan: plan_object.name,
       planId: plan_object.plan_code,
       period: plan_object.interval,
@@ -47,13 +48,30 @@ export const verifyTransaction = functions.https.onCall(async (requestData) => {
       startedAt: paidAt,
     };
 
-    await firestore.collection('users').doc(auth.uid).update({
-      subscription: subscriptionData,
-    });
+    const userRef = firestore.collection("users").doc(auth.uid);
+    const userSnap = await userRef.get();
+    const pushToken = userSnap.data()?.pushToken;
+
+    await userRef.update({ subscription: subscriptionData });
+
+    try {
+      if (pushToken) {
+        await sendToOne({
+          pushToken,
+          title: "Subscription Activated 🎉",
+          body: `Your ${plan_object.name} plan is now active.`,
+          data: {
+            type: "subscription",
+          },
+        });
+      }
+    } catch (pushError) {
+      console.error("Push notification failed:", pushError);
+    }
 
     return { success: true, subscription: subscriptionData };
   } catch (error: any) {
     console.error(error);
-    throw new functions.https.HttpsError('internal', error.message);
+    throw new functions.https.HttpsError("internal", error.message);
   }
 });

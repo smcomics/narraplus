@@ -1,27 +1,30 @@
 // AdGate.tsx - Updated with better loading strategy
-import { Button } from '@/components/ui/Button';
-import { GlassCard } from '@/components/ui/GlassCard';
-import { SKIP_WITH_COIN_COST } from '@/constant/config';
-import { useProfile } from '@/providers/ProfileProvider';
-import { useTheme } from '@/providers/ThemeProvider';
-import { DarkTheme } from '@/theme/theme';
-import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, StyleSheet, Text, View } from 'react-native';
+import { Button } from "@/components/ui/Button";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { SKIP_WITH_COIN_COST } from "@/constant/config";
+import { useProfile } from "@/providers/ProfileProvider";
+import { useTheme } from "@/providers/ThemeProvider";
+import { DarkTheme } from "@/theme/theme";
+import { Ionicons } from "@expo/vector-icons";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Modal,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import {
   AdEventType,
   InterstitialAd,
-  RewardedAd,
-  RewardedAdEventType,
   TestIds,
-} from 'react-native-google-mobile-ads';
+} from "react-native-google-mobile-ads";
 
 const interstitialAdUnitId = __DEV__
   ? TestIds.INTERSTITIAL
-  : 'ca-app-pub-1115499314550450/5516302167';
-const rewardedAdUnitId = __DEV__
-  ? TestIds.REWARDED
-  : 'ca-app-pub-1115499314550450/1779369228';
+  : "ca-app-pub-1115499314550450/5516302167";
+const interstitialIOSAdUnitId = TestIds.INTERSTITIAL;
 
 interface AdGateProps {
   visible: boolean;
@@ -45,40 +48,37 @@ const AdGate: React.FC<AdGateProps> = ({
   const { theme } = useTheme();
 
   const userCoins = profile?.coins || 0;
-  // const skipAdCost = 10;
   const interstitialRef = useRef<InterstitialAd | null>(null);
 
   useEffect(() => {
     if (!visible) return;
 
-    // If preloaded ad exists
     if (preloadedAd) {
       interstitialRef.current = preloadedAd;
 
-      // Listen for CLOSED event on preloaded ad
       preloadedAd.addAdEventListener(AdEventType.CLOSED, () => {
         onAdComplete();
         resetAdGate();
       });
 
-      // Ideally also check LOADED state
       setAdLoaded(true);
     } else {
-      // Fallback: load a new ad
       loadAd();
     }
-
-    if (userCoins >= SKIP_WITH_COIN_COST) setShowSkipOption(true);
   }, [visible, preloadedAd]);
 
   const loadAd = () => {
     setIsLoading(true);
-    const interstitial = InterstitialAd.createForAdRequest(
-      interstitialAdUnitId,
-      {
-        requestNonPersonalizedAdsOnly: true,
-      },
-    );
+
+    const adId = Platform.select({
+      ios: interstitialIOSAdUnitId,
+      android: interstitialAdUnitId,
+      default: interstitialAdUnitId,
+    });
+
+    const interstitial = InterstitialAd.createForAdRequest(adId, {
+      requestNonPersonalizedAdsOnly: true,
+    });
 
     interstitialRef.current = interstitial;
 
@@ -93,7 +93,6 @@ const AdGate: React.FC<AdGateProps> = ({
     });
 
     interstitial.addAdEventListener(AdEventType.ERROR, () => {
-      // Fail open
       onAdComplete();
       resetAdGate();
     });
@@ -113,7 +112,6 @@ const AdGate: React.FC<AdGateProps> = ({
     if (adLoaded) {
       ad.show();
     } else {
-      // If not yet loaded, fail-open
       onAdComplete();
       resetAdGate();
     }
@@ -134,17 +132,6 @@ const AdGate: React.FC<AdGateProps> = ({
     }
   };
 
-  const handleEarnCoins = () => {
-    const rewarded = RewardedAd.createForAdRequest(rewardedAdUnitId);
-
-    rewarded.addAdEventListener(RewardedAdEventType.EARNED_REWARD, (reward) => {
-      const coinsEarned = (profile?.coins || 0) + reward.amount;
-      updateProfile({ coins: coinsEarned });
-    });
-
-    rewarded.show();
-  };
-
   return (
     <Modal
       visible={visible}
@@ -155,7 +142,7 @@ const AdGate: React.FC<AdGateProps> = ({
       <View
         style={[
           styles.container,
-          { backgroundColor: theme.colors.background + 'DD' },
+          { backgroundColor: theme.colors.background + "DD" },
         ]}
       >
         <GlassCard variant="elevated" style={styles.modalContent}>
@@ -192,47 +179,33 @@ const AdGate: React.FC<AdGateProps> = ({
             ) : (
               <>
                 <Button
-                  title={adLoaded ? 'Watch Ad & Continue' : 'Continue Anyway'}
+                  title={adLoaded ? "Watch Ad & Continue" : "Continue Anyway"}
                   onPress={handleWatchAd}
                   variant="primary"
                   size="small"
                   icon="play"
                 />
 
-                {showSkipOption && (
-                  <Button
-                    title={`Skip Ad (${SKIP_WITH_COIN_COST} Narra Coins)`}
-                    onPress={handleSkipWithCoin}
-                    variant="secondary"
-                    size="small"
-                    icon="flash"
-                    // style={{
-                    //   marginTop: 26,
-                    //   marginBottom: 10,
-                    // }}
-                  />
-                )}
-              </>
-            )}
-
-            {userCoins < SKIP_WITH_COIN_COST && (
-              <View style={styles.coinSection}>
-                <Text
-                  style={[
-                    styles.coinText,
-                    { color: theme.colors.textSecondary },
-                  ]}
-                >
-                  Not enough coins? Earn some now!
-                </Text>
                 <Button
-                  title="Earn Narra Coins"
-                  onPress={handleEarnCoins}
-                  variant="outline"
+                  title={`Skip Ad (${SKIP_WITH_COIN_COST} Narra Coins)`}
+                  onPress={handleSkipWithCoin}
+                  variant="secondary"
                   size="small"
-                  icon="add-circle-outline"
+                  icon="flash"
+                  disabled={userCoins < SKIP_WITH_COIN_COST}
                 />
-              </View>
+                {userCoins < SKIP_WITH_COIN_COST ? (
+                  <Text
+                    style={{
+                      color: theme.colors.error,
+                      fontSize: 10,
+                      textAlign: "center",
+                    }}
+                  >
+                    {`Need ${SKIP_WITH_COIN_COST - userCoins} more coins to skip.`}
+                  </Text>
+                ) : null}
+              </>
             )}
           </View>
 
@@ -255,39 +228,39 @@ const AdGate: React.FC<AdGateProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     padding: DarkTheme.padding.appPadding,
   },
   modalContent: {
     borderRadius: DarkTheme.borderRadius.xl,
     padding: DarkTheme.padding.glass,
-    width: '100%',
+    width: "100%",
     maxWidth: 400,
-    alignItems: 'center',
+    alignItems: "center",
     gap: DarkTheme.gap,
   },
   header: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: 12,
   },
   title: {
     fontSize: DarkTheme.typography.sizes.h2,
     fontFamily: DarkTheme.typography.fonts.bold,
-    textAlign: 'center',
+    textAlign: "center",
   },
   description: {
     fontSize: DarkTheme.typography.sizes.body,
     fontFamily: DarkTheme.typography.fonts.regular,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 22,
   },
   buttonContainer: {
-    width: '100%',
+    width: "100%",
     gap: DarkTheme.spacing.sm,
   },
   loadingContainer: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: 12,
     padding: 20,
   },
@@ -296,25 +269,25 @@ const styles = StyleSheet.create({
     fontFamily: DarkTheme.typography.fonts.regular,
   },
   coinSection: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: DarkTheme.spacing.sm,
     marginTop: DarkTheme.spacing.sm,
   },
   coinText: {
     fontSize: DarkTheme.typography.sizes.caption,
     fontFamily: DarkTheme.typography.fonts.regular,
-    textAlign: 'center',
+    textAlign: "center",
   },
   footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
     marginTop: DarkTheme.spacing.sm,
   },
   note: {
     fontSize: DarkTheme.typography.sizes.small,
     fontFamily: DarkTheme.typography.fonts.regular,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });
 

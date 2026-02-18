@@ -1,33 +1,33 @@
-import { NextButton } from '@/components/onboarding/NextButton';
-import { OnboardingItem } from '@/components/onboarding/OnboardingItem';
-import { Pagination } from '@/components/onboarding/Pagination';
-import { useTheme } from '@/providers/ThemeProvider';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRouter } from 'expo-router';
-import React, { useRef, useState } from 'react';
-import { Animated, FlatList, StatusBar, StyleSheet, View } from 'react-native';
+import { NextButton } from "@/components/onboarding/NextButton";
+import { OnboardingItem } from "@/components/onboarding/OnboardingItem";
+import { Pagination } from "@/components/onboarding/Pagination";
+import { useTheme } from "@/providers/ThemeProvider";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useRouter } from "expo-router";
+import React, { useRef, useState } from "react";
+import { Animated, FlatList, StatusBar, StyleSheet, View } from "react-native";
 
 const onboardingData = [
   {
-    id: '1',
-    title: 'Discover African Storytelling',
+    id: "1",
+    title: "Discover African Storytelling",
     description:
-      'Dive into a vibrant world of African-inspired comics, web novels, and animations from creators worldwide.',
-    image: require('@/assets/images/onboarding-1.png'),
+      "Dive into a vibrant world of African-inspired comics, web novels, and animations from creators worldwide.",
+    image: require("@/assets/images/onboarding-1.png"),
   },
   {
-    id: '2',
-    title: 'Multimedia Experience',
+    id: "2",
+    title: "Multimedia Experience",
     description:
-      'Enjoy a seamless experience with diverse content including short films, documentaries, and podcasts.',
-    image: require('@/assets/images/onboarding-2.png'),
+      "Enjoy a seamless experience with diverse content including short films, documentaries, and podcasts.",
+    image: require("@/assets/images/onboarding-2.png"),
   },
   {
-    id: '3',
-    title: 'Support Global Creators',
+    id: "3",
+    title: "Support Global Creators",
     description:
-      'Empower storytellers to earn while showcasing their unique African-themed narratives.',
-    image: require('@/assets/images/onboarding-3.png'),
+      "Empower storytellers to earn while showcasing their unique African-themed narratives.",
+    image: require("@/assets/images/onboarding-3.png"),
   },
 ];
 
@@ -47,8 +47,8 @@ export default function OnboardingScreen() {
   const viewConfig = useRef({ viewAreaCoveragePercentThreshold: 50 }).current;
 
   const finishOnboarding = async () => {
-    await AsyncStorage.setItem('hasSeenOnboarding', 'true');
-    router.replace('/(auth)/login');
+    await AsyncStorage.setItem("hasSeenOnboarding", "true");
+    router.replace("/(public)/preview");
   };
 
   const scrollTo = async () => {
@@ -73,21 +73,21 @@ export default function OnboardingScreen() {
           style={[
             styles.circle,
             styles.circle1,
-            { backgroundColor: theme.colors.primary + '20' },
+            { backgroundColor: theme.colors.primary + "20" },
           ]}
         />
         <View
           style={[
             styles.circle,
             styles.circle2,
-            { backgroundColor: theme.colors.primary + '10' },
+            { backgroundColor: theme.colors.primary + "10" },
           ]}
         />
         <View
           style={[
             styles.circle,
             styles.circle3,
-            { backgroundColor: theme.colors.secondary + '15' },
+            { backgroundColor: theme.colors.secondary + "15" },
           ]}
         />
       </View>
@@ -102,7 +102,7 @@ export default function OnboardingScreen() {
         keyExtractor={(item) => item.id}
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-          { useNativeDriver: false }
+          { useNativeDriver: false },
         )}
         scrollEventThrottle={32}
         onViewableItemsChanged={viewableItemsChanged}
@@ -129,18 +129,18 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   background: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
   },
   circle: {
-    position: 'absolute',
+    position: "absolute",
     borderRadius: 500,
   },
   circle1: {
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   circle3: {
     width: 200,
     height: 200,
-    top: '30%',
-    left: '40%',
+    top: "30%",
+    left: "40%",
   },
 });
