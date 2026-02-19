@@ -2,7 +2,7 @@
   "expo": {
     "name": "Narraplus",
     "slug": "sm_comics_dev",
-    "version": "1.2.55",
+    "version": "1.2.56",
     "icon": "./assets/icon.png",
     "scheme": "smcomics",
     "userInterfaceStyle": "light",
@@ -12,6 +12,7 @@
     },
     "assetBundlePatterns": ["**/*"],
     "ios": {
+      "buildNumber": "2",
       "supportsTablet": true,
       "bundleIdentifier": "com.ios.narraplus",
       "associatedDomains": ["applinks:smcomicsapp.com"],
@@ -26,7 +27,7 @@
       "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
-      "versionCode": 22,
+      "versionCode": 23,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -65,7 +66,7 @@
         "projectId": "20341265-383a-40fc-b571-d3298ae91b58"
       }
     },
-    "runtimeVersion": "1.2.55",
+    "runtimeVersion": "1.2.56",
     "updates": {
       "url": "https://u.expo.dev/20341265-383a-40fc-b571-d3298ae91b58"
     },
@@ -123,6 +124,12 @@
         "expo-screen-orientation",
         {
           "initialOrientation": "DEFAULT"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone."
         }
       ]
     ],

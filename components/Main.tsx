@@ -1,26 +1,26 @@
-import FeaturedContent from '@/components/home/FeaturedContent';
-import { HomeSection } from '@/components/home/HomeSection';
+import FeaturedContent from "@/components/home/FeaturedContent";
+import { HomeSection } from "@/components/home/HomeSection";
 import {
   RenderCollectionList,
   RenderEmptyState,
   RenderHorizontalContentList,
   RenderProgressContentList,
-} from '@/components/home/render';
+} from "@/components/home/render";
 import {
   HomeCollectionSkeleton,
   HomeContentSkeleton,
   HomeProgressSkeleton,
-} from '@/components/home/skeleton';
-import StreakModal from '@/components/home/StreakModal';
-import { SubscriptionPill } from '@/components/home/SubscriptionPill';
-import UserProfileHeader from '@/components/home/UserProfileHeader';
-import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
-import { FeaturedContentSkeleton } from '@/components/skeleton/FeatureContentSkeleton';
-import { useTheme } from '@/providers/ThemeProvider';
-import { Collection, Content, ContentProgress } from '@/types/content.type';
-import { router } from 'expo-router';
-import React, { useCallback } from 'react';
-import { FlatList, View } from 'react-native';
+} from "@/components/home/skeleton";
+import StreakModal from "@/components/home/StreakModal";
+import { SubscriptionPill } from "@/components/home/SubscriptionPill";
+import UserProfileHeader from "@/components/home/UserProfileHeader";
+import { BackgroundWrapper } from "@/components/layout/BackgroundWrapper";
+import { FeaturedContentSkeleton } from "@/components/skeleton/FeatureContentSkeleton";
+import { useTheme } from "@/providers/ThemeProvider";
+import { Collection, Content, ContentProgress } from "@/types/content.type";
+import { router } from "expo-router";
+import React, { useCallback } from "react";
+import { FlatList, View } from "react-native";
 
 const CARD_WIDTH = 160;
 const CARD_MARGIN = 8;
@@ -44,9 +44,10 @@ export default function Main({
     watching?: boolean;
     reading?: boolean;
   };
-  type: 'reading' | 'watching';
+  type: "reading" | "watching";
 }) {
   const { theme } = useTheme();
+
   const getItemLayout = useCallback(
     (_: any, index: number) => ({
       length: CARD_TOTAL_WIDTH,
@@ -57,11 +58,11 @@ export default function Main({
   );
 
   const isLoading = loading[type] ?? false;
-  const isReadingType = type === 'reading';
+  const isReadingType = type === "reading";
 
   const sections = [
     {
-      title: `Continue ${isReadingType ? 'Reading' : 'Watching'}`,
+      title: `Continue ${isReadingType ? "Reading" : "Watching"}`,
       data: inProgress,
       loading: isLoading,
       render: (data: ContentProgress[]) => (
@@ -71,7 +72,7 @@ export default function Main({
       showSeeAll: false,
     },
     {
-      title: 'Featured Collections',
+      title: "Featured Collections",
       data: collections,
       loading: isLoading,
       render: (data: Collection[]) => <RenderCollectionList data={data} />,
@@ -79,7 +80,7 @@ export default function Main({
       showSeeAll: false,
     },
     {
-      title: 'Latest Releases',
+      title: "Latest Releases",
       data: latestContents,
       loading: isLoading,
       render: (data: Content[]) => (
@@ -90,10 +91,10 @@ export default function Main({
       ),
       skeleton: <HomeContentSkeleton />,
       showSeeAll: false,
-      onSeeAll: () => router.push('/(protected)/library'),
+      onSeeAll: () => router.push("/(protected)/library"),
     },
     {
-      title: `Top ${isReadingType ? 'Reads' : 'Watches'}`,
+      title: `Top ${isReadingType ? "Reads" : "Watches"}`,
       data: topContents,
       loading: isLoading,
       render: (data: Content[]) => (
@@ -104,7 +105,7 @@ export default function Main({
       ),
       skeleton: <HomeContentSkeleton />,
       showSeeAll: false,
-      onSeeAll: () => router.push('/(protected)/library'),
+      onSeeAll: () => router.push("/(protected)/library"),
     },
   ];
 
@@ -143,12 +144,13 @@ export default function Main({
             <UserProfileHeader />
             <View
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "flex-end",
               }}
             >
               {/* <CategorySelector /> */}
+
               <SubscriptionPill />
             </View>
             {isLoading ? (

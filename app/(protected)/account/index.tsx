@@ -102,13 +102,13 @@ const accountItems = [
     ),
     navigation: "subscription",
   },
-  // {
-  //   key: 'settings',
-  //   title: 'Settings',
-  //   subtext: 'Control other aspects of your app experience',
-  //   icon: <FontAwesome name="cog" size={20} color={'#17C7D2'} />,
-  //   navigation: 'settings',
-  // },
+  {
+    key: "settings",
+    title: "Settings",
+    subtext: "Control other aspects of your app experience",
+    icon: <FontAwesome name="cog" size={20} color={"#17C7D2"} />,
+    navigation: "settings",
+  },
   {
     key: "logOut",
     title: "Log Out",

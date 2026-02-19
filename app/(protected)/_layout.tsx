@@ -1,6 +1,7 @@
 import CustomTabBar from "@/components/navigations/CustomTabBar";
 import { usePushNotifications } from "@/hooks/usePushNotification";
 import { useAuth } from "@/providers/AuthProvider";
+import { BackgroundAudioProvider } from "@/providers/BackgroundAudioProvider";
 import { BookmarkProvider } from "@/providers/BookmarkProvider";
 import { ContentProvider } from "@/providers/ContentProvider";
 import { NotificationProvider } from "@/providers/NotificationProvider";
@@ -25,17 +26,19 @@ export default function ProtectedLayout() {
   usePushNotifications(user?.uid);
 
   return (
-    <ProfileProvider>
-      <NotificationProvider>
-        <ContentProvider>
-          <BookmarkProvider>
-            <View style={{ flex: 1 }}>
-              <Stack screenOptions={{ headerShown: false }} />
-              {showTabBar && <CustomTabBar />}
-            </View>
-          </BookmarkProvider>
-        </ContentProvider>
-      </NotificationProvider>
-    </ProfileProvider>
+    <BackgroundAudioProvider>
+      <ProfileProvider>
+        <NotificationProvider>
+          <ContentProvider>
+            <BookmarkProvider>
+              <View style={{ flex: 1 }}>
+                <Stack screenOptions={{ headerShown: false }} />
+                {showTabBar && <CustomTabBar />}
+              </View>
+            </BookmarkProvider>
+          </ContentProvider>
+        </NotificationProvider>
+      </ProfileProvider>
+    </BackgroundAudioProvider>
   );
 }
