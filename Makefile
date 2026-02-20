@@ -30,15 +30,18 @@ build-dev-ios:
 build-preview:
 	eas build --platform $(PLATFORM) --profile preview
 
-build-prod:
-	eas build --platform $(PLATFORM) --profile production
+build-android:
+	eas build --platform android --profile production
+
+build-ios:
+	npx expo prebuild --platform ios && eas build --platform ios --profile production
 
 # 🔹 Submissions
 submit-android:
 	eas submit -p android --latest
 
 submit-ios:
-	eas submit -p ios --latest
+	eas submit -p ios
 
 # 🔹 Updates (OTA)
 update-prod-android:
