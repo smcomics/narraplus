@@ -23,7 +23,7 @@ interface PostCardProps {
 export const PostCard: React.FC<PostCardProps> = ({ post }) => {
   const { theme } = useTheme();
   const { user } = useAuth();
-  const { likePost, deletePost } = useCommunity();
+  const { likePost, deletePost, reportContent, blockUser } = useCommunity();
   const [showComments, setShowComments] = useState(false);
   const { showAlert, alertState } = useAlert();
 
@@ -47,6 +47,42 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
     if (confirm) {
       deletePost(post.id);
     }
+  };
+
+  const handleReportPost = async () => {
+    const confirm = await showAlert({
+      title: 'Report Post?',
+      message: 'We will review this content within 24 hours.',
+      type: 'confirm',
+      confirmText: 'Report',
+      cancelText: 'Cancel',
+    });
+
+    if (!confirm) return;
+
+    await reportContent({
+      targetType: 'post',
+      targetId: post.id,
+      postId: post.id,
+      ownerUserId: post.userId,
+      reason: 'User reported objectionable post content from app',
+    });
+  };
+
+  const handleBlockUser = async () => {
+    const confirm = await showAlert({
+      title: 'Block User?',
+      message:
+        'This user will be removed from your feed immediately and reported to moderation.',
+      type: 'confirm',
+      confirmText: 'Block',
+      cancelText: 'Cancel',
+      destructive: true,
+    });
+
+    if (!confirm) return;
+
+    await blockUser(post.userId, post.id);
   };
 
   const onSharePress = async (item: Post) => {
@@ -98,7 +134,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
           </View>
           <TimeAgo date={post.createdAt} />
         </View>
-        {isOwnPost && (
+        {isOwnPost ? (
           <TouchableOpacity onPress={handleDelete} style={styles.menuButton}>
             <Ionicons
               name="trash-outline"
@@ -106,6 +142,29 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
               color={theme.colors.error}
             />
           </TouchableOpacity>
+        ) : (
+          <View style={styles.postSafetyActions}>
+            <TouchableOpacity
+              onPress={handleReportPost}
+              style={styles.menuButton}
+            >
+              <Ionicons
+                name="flag-outline"
+                size={16}
+                color={theme.colors.textSecondary}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleBlockUser}
+              style={styles.menuButton}
+            >
+              <Ionicons
+                name="ban-outline"
+                size={16}
+                color={theme.colors.error}
+              />
+            </TouchableOpacity>
+          </View>
         )}
       </View>
 
@@ -194,6 +253,11 @@ const styles = StyleSheet.create({
   },
   menuButton: {
     padding: 4,
+  },
+  postSafetyActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   content: {
     fontSize: 15,

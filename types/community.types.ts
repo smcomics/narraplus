@@ -56,3 +56,11 @@ export interface CreateCommentData {
   content: string;
   parentCommentId?: string;
 }
+
+export interface ReportContentData {
+  targetType: 'post' | 'comment' | 'user';
+  targetId: string;
+  postId?: string;
+  ownerUserId?: string;
+  reason: string;
+}

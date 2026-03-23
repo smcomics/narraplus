@@ -5,7 +5,12 @@ import { useAuth } from '@/providers/AuthProvider';
 import { useCommunity } from '@/providers/CommunityProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { Comment, Post } from '@/types/community.types';
+import {
+  COMMUNITY_TERMS_ACCEPTED_KEY,
+  COMMUNITY_TERMS_SUMMARY,
+} from '@/utils/communityModeration';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -41,6 +46,8 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
     replyComment,
     likeComment,
     deleteComment,
+    reportContent,
+    blockUser,
   } = useCommunity();
   const [comments, setComments] = useState<Comment[]>([]);
   const [commentText, setCommentText] = useState('');
@@ -48,8 +55,9 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
   const [creatingComment, setCreatingComment] = useState(false);
   const [likingCommentId, setLikingCommentId] = useState<string | null>(null);
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(
-    null
+    null,
   );
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const inputRef = useRef<TextInput>(null);
 
   if (!user) return null;
@@ -65,9 +73,30 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
     }
   }, [visible]);
 
+  useEffect(() => {
+    const loadTermsAcceptance = async () => {
+      try {
+        const termsAccepted = await AsyncStorage.getItem(
+          COMMUNITY_TERMS_ACCEPTED_KEY,
+        );
+        setAcceptedTerms(termsAccepted === 'true');
+      } catch (error) {
+        console.error('Failed to load terms acceptance', error);
+      }
+    };
+
+    if (visible) {
+      loadTermsAcceptance();
+    }
+  }, [visible]);
+
   // Optimistic comment creation
   const handleSubmitComment = useCallback(async () => {
     if (!commentText.trim() || !user) return;
+
+    if (!acceptedTerms) {
+      return;
+    }
 
     const tempId = `temp-${Date.now()}`;
     const newComment: Comment = {
@@ -94,8 +123,8 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
         prev.map((comment) =>
           comment.id === replyingTo
             ? { ...comment, replies: [...(comment.replies || []), newComment] }
-            : comment
-        )
+            : comment,
+        ),
       );
     } else {
       // Add as top-level comment
@@ -136,8 +165,8 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                     comment.replies?.filter((reply) => reply.id !== tempId) ||
                     [],
                 }
-              : comment
-          )
+              : comment,
+          ),
         );
       } else {
         setComments((prev) => prev.filter((comment) => comment.id !== tempId));
@@ -153,7 +182,49 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
     createComment,
     replyComment,
     loadComments,
+    acceptedTerms,
   ]);
+
+  const handleReportComment = async (comment: Comment) => {
+    if (!user || comment.userId === user.uid) return;
+
+    const confirm = await showAlert({
+      title: 'Report Comment?',
+      message: 'We will review this content within 24 hours.',
+      type: 'confirm',
+      confirmText: 'Report',
+      cancelText: 'Cancel',
+    });
+
+    if (!confirm) return;
+
+    await reportContent({
+      targetType: 'comment',
+      targetId: comment.id,
+      postId: post.id,
+      ownerUserId: comment.userId,
+      reason: 'User reported objectionable comment content from app',
+    });
+  };
+
+  const handleBlockCommentUser = async (comment: Comment) => {
+    if (!user || comment.userId === user.uid) return;
+
+    const confirm = await showAlert({
+      title: 'Block User?',
+      message:
+        'This user will be removed from your feed immediately and reported to moderation.',
+      type: 'confirm',
+      confirmText: 'Block',
+      cancelText: 'Cancel',
+      destructive: true,
+    });
+
+    if (!confirm) return;
+
+    await blockUser(comment.userId, post.id);
+    loadComments();
+  };
 
   // Optimistic like comment
   const handleLikeComment = async (comment: Comment) => {
@@ -174,7 +245,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
       console.error('Failed to like comment:', error);
       // Revert optimistic update on error
       setComments((prev) =>
-        updateCommentLikes(prev, comment.id, comment.likes)
+        updateCommentLikes(prev, comment.id, comment.likes),
       );
     } finally {
       setLikingCommentId(null);
@@ -185,7 +256,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
   const updateCommentLikes = (
     comments: Comment[],
     commentId: string,
-    likes: string[]
+    likes: string[],
   ): Comment[] => {
     return comments.map((comment) => {
       if (comment.id === commentId) {
@@ -196,7 +267,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
         return {
           ...comment,
           replies: comment.replies.map((reply) =>
-            reply.id === commentId ? { ...reply, likes } : reply
+            reply.id === commentId ? { ...reply, likes } : reply,
           ),
         };
       }
@@ -228,7 +299,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
 
     const commentId = comment.id;
     const isReply = comments.some((c) =>
-      c.replies?.some((reply) => reply.id === commentId)
+      c.replies?.some((reply) => reply.id === commentId),
     );
 
     // Store the comment for potential rollback
@@ -263,7 +334,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           prev.map((parentComment) => {
             // Find which parent comment this reply belongs to
             const parentHasReply = prev.find((c) =>
-              c.replies?.some((reply) => reply.id === commentId)
+              c.replies?.some((reply) => reply.id === commentId),
             );
 
             if (parentHasReply?.id === parentComment.id) {
@@ -273,7 +344,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
               };
             }
             return parentComment;
-          })
+          }),
         );
       } else {
         setComments((prev) => [commentToDelete, ...prev]);
@@ -344,6 +415,18 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                     )}
                   </TouchableOpacity>
                 )}
+                {!isOwner && (
+                  <TouchableOpacity
+                    style={styles.deleteButton}
+                    onPress={() => handleReportComment(item)}
+                  >
+                    <Ionicons
+                      name="flag-outline"
+                      size={14}
+                      color={theme.colors.textSecondary}
+                    />
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
             <Text style={[styles.commentText, { color: theme.colors.text }]}>
@@ -403,6 +486,26 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                   {item.likes.length}
                 </Text>
               </TouchableOpacity>
+              {!isOwner && (
+                <TouchableOpacity
+                  style={styles.commentAction}
+                  onPress={() => handleBlockCommentUser(item)}
+                >
+                  <Ionicons
+                    name="ban-outline"
+                    size={14}
+                    color={theme.colors.error}
+                  />
+                  <Text
+                    style={[
+                      styles.commentActionText,
+                      { color: theme.colors.error },
+                    ]}
+                  >
+                    Block
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
 
             {/* Replies */}
@@ -457,6 +560,18 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                                 )}
                               </TouchableOpacity>
                             )}
+                            {!isReplyOwner && (
+                              <TouchableOpacity
+                                style={styles.deleteButton}
+                                onPress={() => handleReportComment(reply)}
+                              >
+                                <Ionicons
+                                  name="flag-outline"
+                                  size={12}
+                                  color={theme.colors.textSecondary}
+                                />
+                              </TouchableOpacity>
+                            )}
                           </View>
                         </View>
                         <Text
@@ -506,6 +621,26 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                               {reply.likes.length}
                             </Text>
                           </TouchableOpacity>
+                          {!isReplyOwner && (
+                            <TouchableOpacity
+                              style={styles.commentAction}
+                              onPress={() => handleBlockCommentUser(reply)}
+                            >
+                              <Ionicons
+                                name="ban-outline"
+                                size={12}
+                                color={theme.colors.error}
+                              />
+                              <Text
+                                style={[
+                                  styles.commentActionText,
+                                  { color: theme.colors.error },
+                                ]}
+                              >
+                                Block
+                              </Text>
+                            </TouchableOpacity>
+                          )}
                         </View>
                       </View>
                     </View>
@@ -517,7 +652,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
         </View>
       );
     },
-    [theme, user, likingCommentId, deletingCommentId]
+    [theme, user, likingCommentId, deletingCommentId],
   );
 
   return (
@@ -631,6 +766,36 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                 </View>
               )}
 
+              {!acceptedTerms && (
+                <View style={styles.termsRow}>
+                  <TouchableOpacity
+                    style={styles.termsCheckbox}
+                    onPress={async () => {
+                      setAcceptedTerms(true);
+                      await AsyncStorage.setItem(
+                        COMMUNITY_TERMS_ACCEPTED_KEY,
+                        'true',
+                      );
+                    }}
+                  >
+                    <Ionicons
+                      name="square-outline"
+                      size={18}
+                      color={theme.colors.textSecondary}
+                    />
+                  </TouchableOpacity>
+                  <Text
+                    style={[
+                      styles.termsText,
+                      { color: theme.colors.textSecondary },
+                    ]}
+                  >
+                    I agree to Community Terms (EULA). No tolerance for abusive
+                    or objectionable content.
+                  </Text>
+                </View>
+              )}
+
               <View style={styles.inputRow}>
                 <TextInput
                   ref={inputRef}
@@ -661,7 +826,9 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                     },
                   ]}
                   onPress={handleSubmitComment}
-                  disabled={!commentText.trim() || creatingComment}
+                  disabled={
+                    !commentText.trim() || creatingComment || !acceptedTerms
+                  }
                 >
                   {creatingComment ? (
                     <ActivityIndicator size="small" color="white" />
@@ -670,6 +837,16 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                   )}
                 </TouchableOpacity>
               </View>
+              {!acceptedTerms && (
+                <Text
+                  style={[
+                    styles.termsHint,
+                    { color: theme.colors.textSecondary },
+                  ]}
+                >
+                  {COMMUNITY_TERMS_SUMMARY}
+                </Text>
+              )}
             </View>
           </GlassCard>
         </View>
@@ -827,6 +1004,25 @@ const styles = StyleSheet.create({
   },
   inputWrapper: {
     gap: 8,
+  },
+  termsRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  termsCheckbox: {
+    paddingTop: 1,
+  },
+  termsText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 18,
+    fontFamily: 'Fredoka_400Regular',
+  },
+  termsHint: {
+    fontSize: 11,
+    lineHeight: 16,
+    fontFamily: 'Fredoka_400Regular',
   },
   replyingTo: {
     flexDirection: 'row',

@@ -7,6 +7,10 @@ import { useExtras } from '@/providers/ExtrasProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { PostMedia } from '@/types/community.types';
+import {
+  COMMUNITY_TERMS_ACCEPTED_KEY,
+  COMMUNITY_TERMS_SUMMARY,
+} from '@/utils/communityModeration';
 import { multiImagePicker } from '@/utils/ImagePicker';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -33,6 +37,7 @@ export default function CreatePostScreen() {
   const { showToast } = useToast();
   const { uploadImage } = useExtras();
   const [allowInteractions, setAllowInteractions] = useState(true);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [content, setContent] = useState('');
   const [selectedMedia, setSelectedMedia] = useState<PostMedia | null>(null);
   const [localMedia, setLocalMedia] = useState<PostMedia[]>([]);
@@ -44,6 +49,11 @@ export default function CreatePostScreen() {
       if (saved) {
         setLocalMedia(JSON.parse(saved));
       }
+
+      const termsAccepted = await AsyncStorage.getItem(
+        COMMUNITY_TERMS_ACCEPTED_KEY,
+      );
+      setAcceptedTerms(termsAccepted === 'true');
     })();
   }, []);
 
@@ -80,6 +90,11 @@ export default function CreatePostScreen() {
 
     if (!user) {
       showToast('Please login to create a post', 'error');
+      return;
+    }
+
+    if (!acceptedTerms) {
+      showToast('Accept community terms before posting', 'error');
       return;
     }
 
@@ -191,12 +206,41 @@ export default function CreatePostScreen() {
             </View>
           </View>
 
+          <View style={styles.termsContainer}>
+            <View style={styles.termsRow}>
+              <Checkbox
+                value={acceptedTerms}
+                color={theme.colors.primary}
+                onValueChange={async (value) => {
+                  setAcceptedTerms(value);
+                  await AsyncStorage.setItem(
+                    COMMUNITY_TERMS_ACCEPTED_KEY,
+                    value ? 'true' : 'false',
+                  );
+                }}
+              />
+              <Text
+                style={[
+                  styles.termsTitle,
+                  { color: theme.colors.textSecondary },
+                ]}
+              >
+                I agree to the Community Terms (EULA)
+              </Text>
+            </View>
+            <Text
+              style={[styles.termsText, { color: theme.colors.textSecondary }]}
+            >
+              {COMMUNITY_TERMS_SUMMARY}
+            </Text>
+          </View>
+
           {/* Submit Button */}
           <Button
             title="Post to Community"
             onPress={handleSubmit}
             loading={loading}
-            disabled={!content.trim() && !selectedMedia}
+            disabled={(!content.trim() && !selectedMedia) || !acceptedTerms}
             size="small"
           />
         </GlassCard>
@@ -297,4 +341,23 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
   actionText: { fontSize: 14, fontFamily: 'Fredoka_500Medium' },
+  termsContainer: {
+    marginBottom: 20,
+    gap: 8,
+  },
+  termsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  termsTitle: {
+    fontSize: 13,
+    fontFamily: 'Fredoka_500Medium',
+    flex: 1,
+  },
+  termsText: {
+    fontSize: 12,
+    lineHeight: 18,
+    fontFamily: 'Fredoka_400Regular',
+  },
 });
