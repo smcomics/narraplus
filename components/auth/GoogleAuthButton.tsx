@@ -1,50 +1,14 @@
-import { auth, firestore } from '@/firebase';
-import { generateReferralCode } from '@/utils/helper';
+import { auth } from '@/firebase';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { GoogleAuthProvider, signInWithCredential, User } from 'firebase/auth';
-import {
-  doc,
-  getDoc,
-  increment,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from 'firebase/firestore';
+import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
 import React from 'react';
 import { Alert } from 'react-native';
 import { Button } from '../ui/Button';
+import { createUserIfNew } from './helper';
 
 WebBrowser.maybeCompleteAuthSession();
-
-async function createUserIfNew(user: User): Promise<boolean> {
-  const userRef = doc(firestore, 'users', user.uid);
-  const snap = await getDoc(userRef);
-
-  if (snap.exists()) return false;
-
-  const newUser = {
-    id: user.uid,
-    email: user.email ?? '',
-    displayName: user.displayName ?? '',
-    phone: user.phoneNumber ?? '',
-    photoURL: user.photoURL ?? '',
-    referral_code: generateReferralCode(user.displayName ?? 'user', user.uid),
-    coins: 0,
-    packageSub: 'free',
-    subscription: { status: 'active', plan: 'Free' },
-    createdAt: serverTimestamp(),
-  };
-
-  await setDoc(userRef, newUser);
-
-  updateDoc(doc(firestore, 'analytics', 'analytics'), {
-    users: increment(1),
-  }).catch((err) => console.warn('Analytics update failed:', err));
-
-  return true;
-}
 
 function GoogleAuthButton({
   loading,

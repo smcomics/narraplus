@@ -1,4 +1,4 @@
-import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
+import OAuth from '@/components/auth/OAuth';
 import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
@@ -42,7 +42,7 @@ export default function SignupScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const { showToast } = useToast();
   const [errors, setErrors] = useState<{ [key: string]: string | undefined }>(
-    {}
+    {},
   );
 
   const validateSignupForm = () => {
@@ -71,7 +71,7 @@ export default function SignupScreen() {
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         email,
-        password
+        password,
       );
 
       const user = userCredential.user;
@@ -241,7 +241,7 @@ export default function SignupScreen() {
                 />
               </View>
 
-              <GoogleAuthButton loading={loading} setLoading={setLoading} />
+              <OAuth />
 
               <View style={styles.loginContainer}>
                 <Text

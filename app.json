@@ -17,6 +17,7 @@
       "bundleIdentifier": "com.ios.narraplus",
       "associatedDomains": ["applinks:smcomicsapp.com"],
       "requireFullScreen": true,
+      "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "GADApplicationIdentifier": "ca-app-pub-1115499314550450~3417201792"
@@ -72,6 +73,7 @@
     },
     "plugins": [
       "@react-native-google-signin/google-signin",
+      "expo-apple-authentication",
       "expo-router",
       [
         "expo-splash-screen",
@@ -116,8 +118,8 @@
       [
         "expo-video",
         {
-          "supportsBackgroundPlayback": true,
-          "supportsPictureInPicture": true
+          "supportsBackgroundPlayback": false,
+          "supportsPictureInPicture": false
         }
       ],
       [
