@@ -5,6 +5,7 @@ export interface UserProfile {
   coins: number;
   country: string;
   createdAt: Timestamp;
+  communityTermsAcceptedAt?: Timestamp;
   displayName: string;
   email: string;
   gender: string;

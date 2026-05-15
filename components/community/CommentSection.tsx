@@ -5,12 +5,7 @@ import { useAuth } from '@/providers/AuthProvider';
 import { useCommunity } from '@/providers/CommunityProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { Comment, Post } from '@/types/community.types';
-import {
-  COMMUNITY_TERMS_ACCEPTED_KEY,
-  COMMUNITY_TERMS_SUMMARY,
-} from '@/utils/communityModeration';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -39,7 +34,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
 }) => {
   const { theme } = useTheme();
   const { user } = useAuth();
-  const { showAlert, alertState } = useAlert();
+  const { showAlert } = useAlert();
   const {
     createComment,
     listCommentsByPostId,
@@ -57,10 +52,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(
     null,
   );
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const inputRef = useRef<TextInput>(null);
-
-  if (!user) return null;
 
   const loadComments = useCallback(async () => {
     const response = await listCommentsByPostId(post.id);
@@ -71,32 +63,11 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
     if (visible) {
       loadComments();
     }
-  }, [visible]);
-
-  useEffect(() => {
-    const loadTermsAcceptance = async () => {
-      try {
-        const termsAccepted = await AsyncStorage.getItem(
-          COMMUNITY_TERMS_ACCEPTED_KEY,
-        );
-        setAcceptedTerms(termsAccepted === 'true');
-      } catch (error) {
-        console.error('Failed to load terms acceptance', error);
-      }
-    };
-
-    if (visible) {
-      loadTermsAcceptance();
-    }
-  }, [visible]);
+  }, [visible, loadComments]);
 
   // Optimistic comment creation
   const handleSubmitComment = useCallback(async () => {
     if (!commentText.trim() || !user) return;
-
-    if (!acceptedTerms) {
-      return;
-    }
 
     const tempId = `temp-${Date.now()}`;
     const newComment: Comment = {
@@ -182,7 +153,6 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
     createComment,
     replyComment,
     loadComments,
-    acceptedTerms,
   ]);
 
   const handleReportComment = async (comment: Comment) => {
@@ -368,8 +338,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
     setReplyingTo(null);
   }, []);
 
-  const renderComment = useCallback(
-    ({ item }: { item: Comment }) => {
+  const renderComment = ({ item }: { item: Comment }) => {
       const isOwner = item.userId === user?.uid;
       const isLiking = likingCommentId === item.id;
       const isDeleting = deletingCommentId === item.id;
@@ -651,9 +620,9 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           </View>
         </View>
       );
-    },
-    [theme, user, likingCommentId, deletingCommentId],
-  );
+  };
+
+  if (!user) return null;
 
   return (
     <Modal
@@ -766,36 +735,6 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                 </View>
               )}
 
-              {!acceptedTerms && (
-                <View style={styles.termsRow}>
-                  <TouchableOpacity
-                    style={styles.termsCheckbox}
-                    onPress={async () => {
-                      setAcceptedTerms(true);
-                      await AsyncStorage.setItem(
-                        COMMUNITY_TERMS_ACCEPTED_KEY,
-                        'true',
-                      );
-                    }}
-                  >
-                    <Ionicons
-                      name="square-outline"
-                      size={18}
-                      color={theme.colors.textSecondary}
-                    />
-                  </TouchableOpacity>
-                  <Text
-                    style={[
-                      styles.termsText,
-                      { color: theme.colors.textSecondary },
-                    ]}
-                  >
-                    I agree to Community Terms (EULA). No tolerance for abusive
-                    or objectionable content.
-                  </Text>
-                </View>
-              )}
-
               <View style={styles.inputRow}>
                 <TextInput
                   ref={inputRef}
@@ -826,9 +765,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                     },
                   ]}
                   onPress={handleSubmitComment}
-                  disabled={
-                    !commentText.trim() || creatingComment || !acceptedTerms
-                  }
+                  disabled={!commentText.trim() || creatingComment}
                 >
                   {creatingComment ? (
                     <ActivityIndicator size="small" color="white" />
@@ -837,16 +774,6 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                   )}
                 </TouchableOpacity>
               </View>
-              {!acceptedTerms && (
-                <Text
-                  style={[
-                    styles.termsHint,
-                    { color: theme.colors.textSecondary },
-                  ]}
-                >
-                  {COMMUNITY_TERMS_SUMMARY}
-                </Text>
-              )}
             </View>
           </GlassCard>
         </View>
@@ -1004,25 +931,6 @@ const styles = StyleSheet.create({
   },
   inputWrapper: {
     gap: 8,
-  },
-  termsRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-  },
-  termsCheckbox: {
-    paddingTop: 1,
-  },
-  termsText: {
-    flex: 1,
-    fontSize: 12,
-    lineHeight: 18,
-    fontFamily: 'Fredoka_400Regular',
-  },
-  termsHint: {
-    fontSize: 11,
-    lineHeight: 16,
-    fontFamily: 'Fredoka_400Regular',
   },
   replyingTo: {
     flexDirection: 'row',

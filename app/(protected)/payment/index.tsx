@@ -8,12 +8,14 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { Input } from '@/components/ui/Input';
 import { auth } from '@/firebase';
 import { useAlert } from '@/hooks/useAlert';
-import { useAuth } from '@/providers/AuthProvider';
 import { useSubscription } from '@/providers/SubscriptionProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { verifyTransaction } from '@/services/paystack.service';
 import { SubscriptionPlan } from '@/types/subscription.type';
+import {
+  isIOSSubscriptionPurchaseDisabled,
+} from '@/utils/subscriptionAccess';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -30,7 +32,6 @@ import {
 export default function CheckoutScreen() {
   const { theme } = useTheme();
   const { showToast } = useToast();
-  const { user } = useAuth();
   const { plans } = useSubscription();
   const params = useLocalSearchParams();
   const planId = params.planId as string;
@@ -56,6 +57,71 @@ export default function CheckoutScreen() {
   const [verificationStatus, setVerificationStatus] = useState<
     'pending' | 'success' | 'error' | null
   >(null);
+
+  if (isIOSSubscriptionPurchaseDisabled) {
+    return (
+      <BackgroundWrapper variant="withCircles" paddingBottom={0}>
+        <ScrollView
+          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
+        >
+          <Back title="Checkout" />
+          <GlassCard variant="elevated" style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+              Free Access on iOS
+            </Text>
+            <Text
+              style={[
+                styles.planDescription,
+                { color: theme.colors.textSecondary },
+              ]}
+            >
+              Subscriptions are unavailable on iOS in this version. Continue
+              using the app freely.
+            </Text>
+          </GlassCard>
+          <Button
+            title="Continue to Home"
+            onPress={() => router.replace('/(protected)/home')}
+            size="small"
+            style={styles.payButton}
+          />
+        </ScrollView>
+      </BackgroundWrapper>
+    );
+  }
+
+  if (!plan) {
+    return (
+      <BackgroundWrapper variant="withCircles" paddingBottom={0}>
+        <ScrollView
+          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
+        >
+          <Back title="Checkout" />
+          <GlassCard variant="elevated" style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+              Plan not found
+            </Text>
+            <Text
+              style={[
+                styles.planDescription,
+                { color: theme.colors.textSecondary },
+              ]}
+            >
+              Please go back and select a subscription plan again.
+            </Text>
+          </GlassCard>
+          <Button
+            title="Back"
+            onPress={() => router.back()}
+            size="small"
+            style={styles.payButton}
+          />
+        </ScrollView>
+      </BackgroundWrapper>
+    );
+  }
 
   const getTierColor = (name: string): string => {
     switch (name.toLowerCase()) {
@@ -106,7 +172,7 @@ export default function CheckoutScreen() {
       } else {
         showToast('Invalid coupon code', 'error');
       }
-    } catch (error) {
+    } catch {
       showToast('Failed to apply coupon', 'error');
     } finally {
       setApplyingCoupon(false);
@@ -193,7 +259,7 @@ export default function CheckoutScreen() {
 
           <View style={styles.featuresSection}>
             <Text style={[styles.featuresTitle, { color: theme.colors.text }]}>
-              What's included:
+              What&apos;s included:
             </Text>
             {features.map((feature, index) => (
               <View key={index} style={styles.feature}>

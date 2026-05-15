@@ -7,6 +7,7 @@ import { router } from "expo-router";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Button } from "../ui/Button";
 import Rating from "../ui/Rating";
+import { isIOSSubscriptionPurchaseDisabled } from "@/utils/subscriptionAccess";
 
 const FeaturedContent = ({ content }: { content: Content }) => {
   const { theme } = useTheme();
@@ -17,7 +18,10 @@ const FeaturedContent = ({ content }: { content: Content }) => {
     return num.toString();
   };
 
-  const noAccess = content.package === "premium" && !isPremium;
+  const noAccess =
+    content.package === "premium" &&
+    !isPremium &&
+    !isIOSSubscriptionPurchaseDisabled;
   const isReadingType = content.mode === "reading";
 
   return (
@@ -48,7 +52,8 @@ const FeaturedContent = ({ content }: { content: Content }) => {
           {/* Header with Bookmark */}
           <View style={styles.featuredHeader}>
             <View style={styles.featuredBadges}>
-              {content.package === "premium" && (
+              {content.package === "premium" &&
+                !isIOSSubscriptionPurchaseDisabled && (
                 <View
                   style={[
                     styles.premiumBadge,

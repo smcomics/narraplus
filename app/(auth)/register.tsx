@@ -175,7 +175,7 @@ export default function SignupScreen() {
               />
 
               <Input
-                label="Phone Number"
+                label="Phone Number (Optional)"
                 placeholder="(123) 456-7890"
                 value={formatPhoneInput(formData.phone)}
                 onChangeText={(value) => handleInputChange('phone', value)}

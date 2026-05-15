@@ -1,4 +1,5 @@
 import { auth } from '@/firebase';
+import { isIOSSubscriptionPurchaseDisabled } from '@/utils/subscriptionAccess';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -29,7 +30,9 @@ function GoogleAuthButton({
       const isNewUser = await createUserIfNew(user);
 
       router.replace(
-        (isNewUser ? '/(protected)/plans' : '/(protected)/home') as any,
+        (isNewUser && !isIOSSubscriptionPurchaseDisabled
+          ? '/(protected)/plans'
+          : '/(protected)/home') as any,
       );
     } catch (error) {
       console.error('Google Sign-In Error:', error);

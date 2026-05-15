@@ -1,5 +1,6 @@
 import { auth } from '@/firebase';
 import { useTheme } from '@/providers/ThemeProvider';
+import { isIOSSubscriptionPurchaseDisabled } from '@/utils/subscriptionAccess';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import { OAuthProvider, signInWithCredential } from 'firebase/auth';
@@ -43,7 +44,9 @@ export default function AppleAuthButton({
       const isNewUser = await createUserIfNew(user);
 
       router.replace(
-        (isNewUser ? '/(protected)/plans' : '/(protected)/home') as any,
+        (isNewUser && !isIOSSubscriptionPurchaseDisabled
+          ? '/(protected)/plans'
+          : '/(protected)/home') as any,
       );
 
       // signed in

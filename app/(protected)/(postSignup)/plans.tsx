@@ -1,4 +1,5 @@
 import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
+import Back from '@/components/ui/Back';
 import { AlertModal } from '@/components/ui/AlertModal';
 import { Button } from '@/components/ui/Button';
 import Loading from '@/components/ui/Loading';
@@ -8,6 +9,11 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { DarkTheme } from '@/theme/theme';
 import { SubscriptionPlan, SubscriptionTier } from '@/types/subscription.type';
+import {
+  canUseSubscriptionPurchase,
+  isIOSSubscriptionPurchaseDisabled,
+  subscriptionUnavailableMessage,
+} from '@/utils/subscriptionAccess';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -25,7 +31,7 @@ export default function SelectPlanScreen() {
   const { plans, isLoading } = useSubscription();
   const { showAlert, alertState } = useAlert();
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(
-    null
+    null,
   );
 
   const handlePlanSelect = (plan: SubscriptionPlan) => {
@@ -33,6 +39,11 @@ export default function SelectPlanScreen() {
   };
 
   const handleSubscribe = async () => {
+    if (!canUseSubscriptionPurchase) {
+      showToast(subscriptionUnavailableMessage, 'info');
+      return;
+    }
+
     if (!selectedPlan) {
       // Use AlertModal instead of Alert.alert
       await showAlert({
@@ -92,6 +103,37 @@ export default function SelectPlanScreen() {
         return period;
     }
   };
+
+  if (isIOSSubscriptionPurchaseDisabled) {
+    return (
+      <BackgroundWrapper variant="withCircles" paddingBottom={0} paddingTop={0}>
+        <View style={styles.iosContainer}>
+          <Back title="Choose Your Plan" />
+          <View
+            style={[
+              styles.iosCard,
+              { backgroundColor: theme.colors.surfaceVariant },
+            ]}
+          >
+            <Text style={[styles.title, { color: theme.colors.text }]}>
+              Free Access on iOS
+            </Text>
+            <Text
+              style={[styles.subtitle, { color: theme.colors.textSecondary }]}
+            >
+              Subscriptions are unavailable on iOS in this version. You can
+              continue using the app freely.
+            </Text>
+            <Button
+              title="Continue to Home"
+              onPress={() => router.replace('/(protected)/home')}
+              size="small"
+            />
+          </View>
+        </View>
+      </BackgroundWrapper>
+    );
+  }
 
   if (isLoading) {
     return <Loading size="large" variant="orbital" />;
@@ -279,14 +321,16 @@ export default function SelectPlanScreen() {
         <View style={styles.actions}>
           <Button
             title={
-              selectedPlan
-                ? `Subscribe to ${
-                    selectedPlan.name
-                  } - ₦${selectedPlan.price.toLocaleString()}`
-                : 'Select a Plan to Continue'
+              isIOSSubscriptionPurchaseDisabled
+                ? 'Subscriptions Unavailable on iOS'
+                : selectedPlan
+                  ? `Subscribe to ${
+                      selectedPlan.name
+                    } - ₦${selectedPlan.price.toLocaleString()}`
+                  : 'Select a Plan to Continue'
             }
             onPress={handleSubscribe}
-            disabled={!selectedPlan}
+            disabled={!selectedPlan || !canUseSubscriptionPurchase}
             variant="primary"
             size="small"
             style={styles.subscribeButton}
@@ -310,7 +354,9 @@ export default function SelectPlanScreen() {
           <Text
             style={[styles.securityText, { color: theme.colors.textSecondary }]}
           >
-            Secure payment powered by Paystack • Cancel anytime
+            {isIOSSubscriptionPurchaseDisabled
+              ? subscriptionUnavailableMessage
+              : 'Secure payment powered by Paystack • Cancel anytime'}
           </Text>
         </View>
       </ScrollView>
@@ -329,6 +375,16 @@ const styles = StyleSheet.create({
   },
   glassCard: {
     padding: 20,
+  },
+  iosContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 20,
+  },
+  iosCard: {
+    padding: 20,
+    borderRadius: 16,
+    gap: 14,
   },
   header: {
     alignItems: 'center',
