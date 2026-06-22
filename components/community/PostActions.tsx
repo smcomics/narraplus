@@ -1,6 +1,6 @@
 import { useTheme } from '@/providers/ThemeProvider';
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface PostActionsProps {
@@ -10,7 +10,7 @@ interface PostActionsProps {
   onShare: () => void;
 }
 
-export const PostActions: React.FC<PostActionsProps> = ({
+const PostActionsComponent: React.FC<PostActionsProps> = ({
   isLiked,
   onLike,
   onComment,
@@ -61,6 +61,9 @@ export const PostActions: React.FC<PostActionsProps> = ({
     </View>
   );
 };
+
+export const PostActions = memo(PostActionsComponent);
+PostActions.displayName = 'PostActions';
 
 const styles = StyleSheet.create({
   container: {

@@ -172,7 +172,7 @@ const ContentDetailScreen = () => {
   }
 
   const contentInUserProgress = inProgress?.find((e) => e.id === contentId);
-
+  console.log('content', content);
   return (
     <BackgroundWrapper variant="withCircles">
       <StatusBar hidden={true} />

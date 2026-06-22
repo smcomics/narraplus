@@ -7,7 +7,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { Post } from '@/types/community.types';
 import { Ionicons } from '@expo/vector-icons';
 import { doc, increment, updateDoc } from 'firebase/firestore';
-import React, { useState } from 'react';
+import React, { memo, useState } from 'react';
 import { Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { TimeAgo } from '../TimeAgo';
 import { AlertModal } from '../ui/AlertModal';
@@ -20,7 +20,7 @@ interface PostCardProps {
   post: Post;
 }
 
-export const PostCard: React.FC<PostCardProps> = ({ post }) => {
+const PostCardComponent: React.FC<PostCardProps> = ({ post }) => {
   const { theme } = useTheme();
   const { user } = useAuth();
   const { likePost, deletePost, reportContent, blockUser } = useCommunity();
@@ -226,6 +226,9 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
     </GlassCard>
   );
 };
+
+export const PostCard = memo(PostCardComponent);
+PostCard.displayName = 'PostCard';
 
 const styles = StyleSheet.create({
   container: {

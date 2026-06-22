@@ -2,7 +2,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { User } from '@/types/community.types';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import React from 'react';
+import React, { memo } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 
 interface UserAvatarProps {
@@ -11,7 +11,7 @@ interface UserAvatarProps {
   onPress?: () => void;
 }
 
-export const UserAvatar: React.FC<UserAvatarProps> = ({
+const UserAvatarComponent: React.FC<UserAvatarProps> = ({
   user,
   size = 40,
   onPress,
@@ -76,3 +76,6 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
     </Container>
   );
 };
+
+export const UserAvatar = memo(UserAvatarComponent);
+UserAvatar.displayName = 'UserAvatar';
