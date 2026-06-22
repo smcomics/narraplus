@@ -20,7 +20,7 @@ export const CreatePostButton: React.FC = () => {
 const styles = StyleSheet.create({
   button: {
     position: 'absolute',
-    bottom: 20,
+    bottom: 60,
     right: 20,
     width: 56,
     height: 56,

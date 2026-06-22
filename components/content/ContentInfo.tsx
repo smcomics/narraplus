@@ -101,7 +101,8 @@ const ContentInfo = ({
               {renderStars(content.rating || 0, 16)}
             </View>
             <Text style={[styles.ratingText, { color: theme.colors.text }]}>
-              {content?.rating} ({content?.reviews?.toLocaleString()} reviews)
+              {content?.rating.toFixed(1)} ({content?.reviews?.toLocaleString()}{' '}
+              reviews)
             </Text>
           </TouchableOpacity>
 

@@ -13,8 +13,9 @@ import { useToast } from '@/providers/ToastProvider';
 import { DarkTheme } from '@/theme/theme';
 import { Content } from '@/types/content.type';
 import { canAccessPremiumContent } from '@/utils/subscriptionAccess';
+import { useFocusEffect } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Platform,
@@ -50,30 +51,32 @@ const ContentDetailScreen = () => {
   const inProgress =
     content?.mode === 'reading' ? progressReading : progressWatching;
 
-  useEffect(() => {
-    const fetchContent = async () => {
-      setLoading(true);
-      try {
-        const data = await fetchContentById(contentId);
-        if (data) {
-          setContent(data);
-        } else {
-          showToast('Content not found', 'error');
+  useFocusEffect(
+    useCallback(() => {
+      const fetchContent = async () => {
+        setLoading(true);
+        try {
+          const data = await fetchContentById(contentId, true);
+          if (data) {
+            setContent(data);
+          } else {
+            showToast('Content not found', 'error');
+            router.back();
+          }
+        } catch (error) {
+          console.error('Error fetching content:', error);
+          showToast('Failed to load content', 'error');
           router.back();
+        } finally {
+          setLoading(false);
         }
-      } catch (error) {
-        console.error('Error fetching content:', error);
-        showToast('Failed to load content', 'error');
-        router.back();
-      } finally {
-        setLoading(false);
-      }
-    };
+      };
 
-    if (contentId) {
-      fetchContent();
-    }
-  }, [contentId]);
+      if (contentId) {
+        fetchContent();
+      }
+    }, [contentId]),
+  );
 
   useEffect(() => {
     const adId = Platform.select({
@@ -172,7 +175,7 @@ const ContentDetailScreen = () => {
   }
 
   const contentInUserProgress = inProgress?.find((e) => e.id === contentId);
-  console.log('content', content);
+
   return (
     <BackgroundWrapper variant="withCircles">
       <StatusBar hidden={true} />

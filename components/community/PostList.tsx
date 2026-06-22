@@ -2,6 +2,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Post } from '@/types/community.types';
 import React, { useCallback } from 'react';
 import { FlatList } from 'react-native';
+import Loading from '../ui/Loading';
 import { PostCard } from './PostCard';
 
 interface PostListProps {
@@ -11,9 +12,9 @@ interface PostListProps {
 }
 
 export const PostList: React.FC<PostListProps> = ({ posts, loading }) => {
-  // if (loading) {
-  //   return <Loading />;
-  // }
+  if (loading) {
+    return <Loading />;
+  }
 
   const renderItem = useCallback(
     ({ item }: { item: Post }) => <PostCard post={item} />,

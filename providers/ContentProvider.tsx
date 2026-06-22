@@ -68,7 +68,10 @@ export interface ContentContextType {
   };
 
   fetchContentsByCollection: (collectionId: string) => Promise<Content[]>;
-  fetchContentById: (contentId: string) => Promise<Content | null>;
+  fetchContentById: (
+    contentId: string,
+    forceRefresh: boolean,
+  ) => Promise<Content | null>;
   fetchCollectionById: (collectionId: string) => Promise<Collection | null>;
   fetchContentsByCategory: (categoryId: string) => Promise<Content[]>;
   fetchContentsByFilter: (filters: FilterOptions) => Promise<Content[]>;
@@ -435,20 +438,34 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchContentById = async (
     contentId: string,
+    forceRefresh = false,
   ): Promise<Content | null> => {
     const cached = contentCacheRef.current.get(contentId);
-    if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
+
+    if (
+      !forceRefresh &&
+      cached &&
+      Date.now() - cached.timestamp < CACHE_DURATION
+    ) {
       return cached.data;
     }
 
     try {
       const docRef = doc(firestore, CONTENTS_TABLE, contentId);
       const docSnap = await getDoc(docRef);
+
       if (docSnap.exists()) {
         const data = { id: docSnap.id, ...docSnap.data() } as Content;
-        contentCacheRef.current.set(contentId, { data, timestamp: Date.now() });
+
+        contentCacheRef.current.set(contentId, {
+          data,
+          timestamp: Date.now(),
+        });
+
         return data;
       }
+
+      contentCacheRef.current.delete(contentId);
       return null;
     } catch (error) {
       console.error('Error fetching content:', error);
