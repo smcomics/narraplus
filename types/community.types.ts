@@ -38,6 +38,7 @@ export interface Comment {
   postId: string;
   createdAt: Date;
   replies?: Comment[];
+  parentCommentId?: string;
 }
 
 export interface CreatePostData {

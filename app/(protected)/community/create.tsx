@@ -173,9 +173,11 @@ export default function CreatePostScreen() {
             <View
               style={{ gap: 5, flexDirection: 'row', alignItems: 'center' }}
             >
-              <TouchableOpacity onPress={() => setAllowInteractions(!allowInteractions)}>
+              <TouchableOpacity
+                onPress={() => setAllowInteractions(!allowInteractions)}
+              >
                 <Ionicons
-                  name={allowInteractions ? 'checkbox' : 'square-outline'}
+                  name={allowInteractions ? 'square-outline' : 'checkbox'}
                   size={20}
                   color={theme.colors.primary}
                 />

@@ -83,6 +83,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
       likes: [],
       replies: [],
       createdAt: new Date(),
+      parentCommentId: replyingTo || undefined,
     };
 
     setCreatingComment(true);

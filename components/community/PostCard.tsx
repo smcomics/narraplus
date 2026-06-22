@@ -6,6 +6,7 @@ import { useCommunity } from '@/providers/CommunityProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { Post } from '@/types/community.types';
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { doc, increment, updateDoc } from 'firebase/firestore';
 import React, { memo, useState } from 'react';
 import { Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -29,6 +30,9 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post }) => {
 
   const isLiked = user ? post.likes.includes(user.uid) : false;
   const isOwnPost = user?.uid === post.userId;
+  const openPostDetail = () => {
+    router.push(`/(protected)/community/post/${post.id}` as any);
+  };
 
   const handleLike = () => {
     if (!user) return;
@@ -86,10 +90,12 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post }) => {
   };
 
   const onSharePress = async (item: Post) => {
-    const shareLink = 'https://smcomicsapp.com/community';
+    const shareLink = `https://smcomicsapp.com/community/post/${item.id}`;
     try {
       const result = await Share.share({
         message: shareLink,
+        url: shareLink,
+        title: item.content.slice(0, 60),
       });
       if (result.action === Share.sharedAction) {
         if (result.activityType) {
@@ -115,7 +121,8 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post }) => {
   };
 
   return (
-    <GlassCard variant="elevated" style={styles.container}>
+    <TouchableOpacity activeOpacity={0.92} onPress={openPostDetail}>
+      <GlassCard variant="elevated" style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <UserAvatar user={post.author} />
@@ -217,13 +224,14 @@ const PostCardComponent: React.FC<PostCardProps> = ({ post }) => {
         />
       )}
 
-      <CommentSection
-        visible={showComments}
-        post={post}
-        onClose={() => setShowComments(false)}
-      />
-      <AlertModal {...alertState} />
-    </GlassCard>
+        <CommentSection
+          visible={showComments}
+          post={post}
+          onClose={() => setShowComments(false)}
+        />
+        <AlertModal {...alertState} />
+      </GlassCard>
+    </TouchableOpacity>
   );
 };
 
