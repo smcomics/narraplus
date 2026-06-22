@@ -44,38 +44,39 @@ const ContentDetailScreen = () => {
   const { updateProfile, profile } = useProfile();
   const { showToast } = useToast();
   const [showAdGate, setShowAdGate] = useState(false);
-  const { isPremium } = useProfile();
+  const isPremium = profile?.subscription?.status === 'active' &&
+    profile?.subscription?.plan !== 'Free';
   const canAccessPremium = canAccessPremiumContent(isPremium);
   const preloadedAd = useRef<InterstitialAd | null>(null);
 
   const inProgress =
     content?.mode === 'reading' ? progressReading : progressWatching;
 
+  const loadContent = useCallback(async () => {
+    if (!contentId) return;
+
+    setLoading(true);
+    try {
+      const data = await fetchContentById(contentId, true);
+      if (data) {
+        setContent(data);
+      } else {
+        showToast('Content not found', 'error');
+        router.back();
+      }
+    } catch (error) {
+      console.error('Error fetching content:', error);
+      showToast('Failed to load content', 'error');
+      router.back();
+    } finally {
+      setLoading(false);
+    }
+  }, [contentId, fetchContentById, router, showToast]);
+
   useFocusEffect(
     useCallback(() => {
-      const fetchContent = async () => {
-        setLoading(true);
-        try {
-          const data = await fetchContentById(contentId, true);
-          if (data) {
-            setContent(data);
-          } else {
-            showToast('Content not found', 'error');
-            router.back();
-          }
-        } catch (error) {
-          console.error('Error fetching content:', error);
-          showToast('Failed to load content', 'error');
-          router.back();
-        } finally {
-          setLoading(false);
-        }
-      };
-
-      if (contentId) {
-        fetchContent();
-      }
-    }, [contentId]),
+      loadContent();
+    }, [loadContent]),
   );
 
   useEffect(() => {
@@ -90,32 +91,45 @@ const ContentDetailScreen = () => {
     preloadedAd.current = ad;
   }, []);
 
-  const handleStart = () => {
+  const proceed = useCallback(() => {
     if (content) {
-      if (isPremium) {
-        proceed();
-        return;
+      if (content.mode === 'reading') {
+        router.push(`/reader/${content.id}`);
+      } else {
+        router.push({
+          pathname: `/media-player/${content.id}` as any,
+          params: content as any,
+        });
       }
-
-      if (canAccessPremium && content.package === 'premium') {
-        proceed();
-        return;
-      }
-
-      if (content.package === 'free' && !isPremium) {
-        setShowAdGate(true);
-        return;
-      }
-
-      if (content.package === 'premium' && !isPremium) {
-        return;
-      }
-
-      proceed();
     }
-  };
+  }, [content, router]);
 
-  const handleShare = async () => {
+  const handleStart = useCallback(() => {
+    if (!content) return;
+
+    if (isPremium) {
+      proceed();
+      return;
+    }
+
+    if (canAccessPremium && content.package === 'premium') {
+      proceed();
+      return;
+    }
+
+    if (content.package === 'free' && !isPremium) {
+      setShowAdGate(true);
+      return;
+    }
+
+    if (content.package === 'premium' && !isPremium) {
+      return;
+    }
+
+    proceed();
+  }, [canAccessPremium, content, isPremium, proceed]);
+
+  const handleShare = useCallback(async () => {
     if (!content) return;
 
     try {
@@ -128,27 +142,14 @@ const ContentDetailScreen = () => {
     } catch (error) {
       console.error('Error sharing content:', error);
     }
-  };
+  }, [content]);
 
-  const proceed = () => {
-    if (content) {
-      if (content.mode === 'reading') {
-        router.push(`/reader/${content.id}`);
-      } else {
-        router.push({
-          pathname: `/media-player/${content.id}` as any,
-          params: content as any,
-        });
-      }
-    }
-  };
-
-  const handleAdComplete = () => {
+  const handleAdComplete = useCallback(() => {
     setShowAdGate(false);
     proceed();
-  };
+  }, [proceed]);
 
-  const handleSkipWithCoin = () => {
+  const handleSkipWithCoin = useCallback(() => {
     if (!profile) {
       showToast('User profile not found', 'error');
       return;
@@ -164,7 +165,7 @@ const ContentDetailScreen = () => {
       coins: profile.coins - SKIP_WITH_COIN_COST,
     });
     proceed();
-  };
+  }, [profile, proceed, showToast, updateProfile]);
 
   if (loading) {
     return <ContentDetailSkeleton />;

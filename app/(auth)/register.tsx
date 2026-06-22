@@ -3,16 +3,16 @@ import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Input } from '@/components/ui/Input';
-import { auth, firestore, functions } from '@/firebase';
+import { auth, functions } from '@/firebase';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { DarkTheme } from '@/theme/theme';
+import { incrementAnalyticsCounters } from '@/services/analytics.service';
 import { formatPhoneInput } from '@/utils/helper';
 import { validateForm, validationRules } from '@/utils/validation';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { doc, increment, updateDoc } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import React, { useState } from 'react';
 import {
@@ -87,11 +87,7 @@ export default function SignupScreen() {
         userId: user.uid,
       });
 
-      const analyticsRef = doc(firestore, 'analytics', 'analytics');
-
-      await updateDoc(analyticsRef, {
-        users: increment(1),
-      });
+      await incrementAnalyticsCounters({ users: 1 });
 
       showToast('User registered successfully', 'success');
       router.replace({

@@ -1,14 +1,13 @@
 import { firestore } from '@/firebase';
 import { generateReferralCode } from '@/utils/helper';
+import { incrementAnalyticsCounters } from '@/services/analytics.service';
 import * as Crypto from 'expo-crypto';
 import { User } from 'firebase/auth';
 import {
   doc,
   getDoc,
-  increment,
   serverTimestamp,
   setDoc,
-  updateDoc,
 } from 'firebase/firestore';
 
 export async function createUserIfNew(user: User): Promise<boolean> {
@@ -37,9 +36,7 @@ export async function createUserIfNew(user: User): Promise<boolean> {
 
   await setDoc(userRef, newUser);
 
-  updateDoc(doc(firestore, 'analytics', 'analytics'), {
-    users: increment(1),
-  }).catch((err) => console.warn('Analytics update failed:', err));
+  await incrementAnalyticsCounters({ users: 1 });
 
   return true;
 }

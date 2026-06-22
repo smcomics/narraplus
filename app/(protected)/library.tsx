@@ -8,7 +8,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { DarkTheme } from '@/theme/theme';
 import { Content } from '@/types/content.type';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
   StyleSheet,
@@ -30,72 +30,87 @@ const SearchScreen = () => {
   const { categories } = useCategory();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [_, setIsSearching] = useState(false);
   const [filterResults, setFilterResults] = useState<Content[]>([]);
   const [activeFilters, setActiveFilters] = useState<FilterOptions>({});
   const [loadingFilters, setLoadingFilters] = useState(false);
 
-  const handleSearch = async (query: string) => {
-    setSearchQuery(query);
+  const hasActiveFilters = useMemo(
+    () => Object.keys(activeFilters).length > 0,
+    [activeFilters],
+  );
 
-    if (Object.keys(activeFilters).length > 0 && query.trim()) {
-      setActiveFilters({});
-      setFilterResults([]);
+  const getStatName = useCallback((statId: string) => {
+    switch (statId) {
+      case 'popular':
+        return 'Most Popular';
+      case 'new':
+        return 'New Releases';
+      case 'rating':
+        return 'Top Rated';
+      default:
+        return '';
     }
+  }, []);
 
-    if (query.trim() === '') {
-      clearSearchResults();
-      setIsSearching(false);
+  const handleSearch = useCallback(
+    async (query: string) => {
+      setSearchQuery(query);
+
+      if (hasActiveFilters && query.trim()) {
+        setActiveFilters({});
+        setFilterResults([]);
+      }
+
+      if (query.trim() === '') {
+        clearSearchResults();
     } else {
-      setIsSearching(true);
       await searchContents(query);
     }
-  };
+    },
+    [clearSearchResults, hasActiveFilters, searchContents],
+  );
 
-  const handleFiltersChange = async (filters: FilterOptions) => {
-    setSearchQuery('');
-    clearSearchResults();
-    setFilterResults([]);
-    setIsSearching(false);
-
-    setActiveFilters(filters);
-
-    const hasFilters =
-      filters.categoryId ||
-      filters.stat ||
-      (filters.genres && filters.genres.length > 0);
-
-    if (hasFilters) {
-      setLoadingFilters(true);
-      try {
-        const response = await fetchContentsByFilter(filters);
-        setFilterResults(response);
-      } catch (error) {
-        console.error('Error fetching filtered content:', error);
-      } finally {
-        setLoadingFilters(false);
-      }
-    } else {
+  const handleFiltersChange = useCallback(
+    async (filters: FilterOptions) => {
+      setSearchQuery('');
+      clearSearchResults();
       setFilterResults([]);
-    }
-  };
 
-  const clearFilters = () => {
+      setActiveFilters(filters);
+
+      const hasFilters =
+        filters.categoryId ||
+        filters.stat ||
+        (filters.genres && filters.genres.length > 0);
+
+      if (hasFilters) {
+        setLoadingFilters(true);
+        try {
+          const response = await fetchContentsByFilter(filters);
+          setFilterResults(response);
+        } catch (error) {
+          console.error('Error fetching filtered content:', error);
+        } finally {
+          setLoadingFilters(false);
+        }
+      } else {
+        setFilterResults([]);
+      }
+    },
+    [clearSearchResults, fetchContentsByFilter],
+  );
+
+  const clearFilters = useCallback(() => {
     setActiveFilters({});
     setFilterResults([]);
     setSearchQuery('');
     clearSearchResults();
-  };
+  }, [clearSearchResults]);
 
-  const getDisplayData = () => {
-    if (Object.keys(activeFilters).length > 0) {
-      return filterResults;
-    }
-    return searchResults;
-  };
+  const displayData = hasActiveFilters ? filterResults : searchResults;
 
-  const getResultsTitle = () => {
-    if (Object.keys(activeFilters).length > 0) {
+  const resultsTitle = useMemo(() => {
+    if (hasActiveFilters) {
       const filterCount = filterResults.length;
       let title = 'Filtered Results';
 
@@ -114,30 +129,25 @@ const SearchScreen = () => {
       return `Search Results (${searchResults.length})`;
     }
     return '';
-  };
-
-  const getStatName = (statId: string) => {
-    switch (statId) {
-      case 'popular':
-        return 'Most Popular';
-      case 'new':
-        return 'New Releases';
-      case 'rating':
-        return 'Top Rated';
-      default:
-        return '';
-    }
-  };
+  }, [
+    activeFilters,
+    categories,
+    filterResults.length,
+    getStatName,
+    hasActiveFilters,
+    searchQuery,
+    searchResults.length,
+  ]);
 
   const renderContentItem = useCallback(
     ({ item }: { item: Content }) => (
       <ContentCard content={item} size="medium" gridType="column" />
     ),
-    []
+    [],
   );
 
   const renderActiveFilters = () => {
-    if (Object.keys(activeFilters).length === 0) return null;
+    if (!hasActiveFilters) return null;
 
     return (
       <View style={styles.activeFiltersContainer}>
@@ -253,8 +263,7 @@ const SearchScreen = () => {
   };
 
   const renderEmptyState = () => {
-    const displayData = getDisplayData();
-    const isFilterMode = Object.keys(activeFilters).length > 0;
+    const isFilterMode = hasActiveFilters;
     const isLoading =
       (loading.search || loadingFilters) && displayData.length === 0;
 
@@ -373,7 +382,6 @@ const SearchScreen = () => {
     );
   };
 
-  const displayData = getDisplayData();
   const hasResults = displayData.length > 0;
 
   return (
@@ -389,7 +397,7 @@ const SearchScreen = () => {
         <View style={styles.resultsContainer}>
           <View style={styles.resultsHeader}>
             <Text style={[styles.resultsTitle, { color: theme.colors.text }]}>
-              {getResultsTitle()}
+              {resultsTitle}
             </Text>
           </View>
           {renderActiveFilters()}

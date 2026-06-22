@@ -19,7 +19,7 @@ import { FeaturedContentSkeleton } from "@/components/skeleton/FeatureContentSke
 import { useTheme } from "@/providers/ThemeProvider";
 import { Collection, Content, ContentProgress } from "@/types/content.type";
 import { router } from "expo-router";
-import React, { useCallback } from "react";
+import React, { useCallback, useMemo } from "react";
 import { FlatList, View } from "react-native";
 
 const CARD_WIDTH = 160;
@@ -60,54 +60,68 @@ export default function Main({
   const isLoading = loading[type] ?? false;
   const isReadingType = type === "reading";
 
-  const sections = [
-    {
-      title: `Continue ${isReadingType ? "Reading" : "Watching"}`,
-      data: inProgress,
-      loading: isLoading,
-      render: (data: ContentProgress[]) => (
-        <RenderProgressContentList data={data} getItemLayout={getItemLayout} />
-      ),
-      skeleton: <HomeProgressSkeleton />,
-      showSeeAll: false,
-    },
-    {
-      title: "Featured Collections",
-      data: collections,
-      loading: isLoading,
-      render: (data: Collection[]) => <RenderCollectionList data={data} />,
-      skeleton: <HomeCollectionSkeleton />,
-      showSeeAll: false,
-    },
-    {
-      title: "Latest Releases",
-      data: latestContents,
-      loading: isLoading,
-      render: (data: Content[]) => (
-        <RenderHorizontalContentList
-          data={data}
-          getItemLayout={getItemLayout}
-        />
-      ),
-      skeleton: <HomeContentSkeleton />,
-      showSeeAll: false,
-      onSeeAll: () => router.push("/(protected)/library"),
-    },
-    {
-      title: `Top ${isReadingType ? "Reads" : "Watches"}`,
-      data: topContents,
-      loading: isLoading,
-      render: (data: Content[]) => (
-        <RenderHorizontalContentList
-          data={data}
-          getItemLayout={getItemLayout}
-        />
-      ),
-      skeleton: <HomeContentSkeleton />,
-      showSeeAll: false,
-      onSeeAll: () => router.push("/(protected)/library"),
-    },
-  ];
+  const sections = useMemo(
+    () => [
+      {
+        title: `Continue ${isReadingType ? "Reading" : "Watching"}`,
+        data: inProgress,
+        loading: isLoading,
+        render: (data: ContentProgress[]) => (
+          <RenderProgressContentList
+            data={data}
+            getItemLayout={getItemLayout}
+          />
+        ),
+        skeleton: <HomeProgressSkeleton />,
+        showSeeAll: false,
+      },
+      {
+        title: "Featured Collections",
+        data: collections,
+        loading: isLoading,
+        render: (data: Collection[]) => <RenderCollectionList data={data} />,
+        skeleton: <HomeCollectionSkeleton />,
+        showSeeAll: false,
+      },
+      {
+        title: "Latest Releases",
+        data: latestContents,
+        loading: isLoading,
+        render: (data: Content[]) => (
+          <RenderHorizontalContentList
+            data={data}
+            getItemLayout={getItemLayout}
+          />
+        ),
+        skeleton: <HomeContentSkeleton />,
+        showSeeAll: false,
+        onSeeAll: () => router.push("/(protected)/library"),
+      },
+      {
+        title: `Top ${isReadingType ? "Reads" : "Watches"}`,
+        data: topContents,
+        loading: isLoading,
+        render: (data: Content[]) => (
+          <RenderHorizontalContentList
+            data={data}
+            getItemLayout={getItemLayout}
+          />
+        ),
+        skeleton: <HomeContentSkeleton />,
+        showSeeAll: false,
+        onSeeAll: () => router.push("/(protected)/library"),
+      },
+    ],
+    [
+      collections,
+      getItemLayout,
+      inProgress,
+      isLoading,
+      isReadingType,
+      latestContents,
+      topContents,
+    ],
+  );
 
   const renderSection = useCallback(
     ({ item }: { item: (typeof sections)[0] }) => {

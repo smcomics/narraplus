@@ -10,7 +10,7 @@ import { DarkTheme } from '@/theme/theme';
 import { Collection, Content } from '@/types/content.type';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 const CollectionsScreen = () => {
@@ -23,7 +23,7 @@ const CollectionsScreen = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [contentsData, collectionData] = await Promise.all([
         fetchContentsByCollection(collectionId),
@@ -37,16 +37,16 @@ const CollectionsScreen = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, [collectionId, fetchCollectionById, fetchContentsByCollection]);
 
   useEffect(() => {
     loadData();
-  }, [collectionId]);
+  }, [loadData]);
 
-  const handleRefresh = () => {
+  const handleRefresh = useCallback(() => {
     setRefreshing(true);
     loadData();
-  };
+  }, [loadData]);
 
   if (loading) {
     return <CollectionsSkeleton />;

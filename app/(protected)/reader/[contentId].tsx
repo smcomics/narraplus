@@ -1,15 +1,21 @@
-import { BackgroundWrapper } from "@/components/layout/BackgroundWrapper";
-import { firestore } from "@/firebase";
-import { useContentProgressSaver } from "@/hooks/useContentProgressSaver";
-import { useAuth } from "@/providers/AuthProvider";
-import { useContent } from "@/providers/ContentProvider";
-import { useTheme } from "@/providers/ThemeProvider";
-import { useToast } from "@/providers/ToastProvider";
-import { Content } from "@/types/content.type";
-import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { doc, updateDoc } from "firebase/firestore";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
+import { firestore } from '@/firebase';
+import { useContentProgressSaver } from '@/hooks/useContentProgressSaver';
+import { useAuth } from '@/providers/AuthProvider';
+import { useContent } from '@/providers/ContentProvider';
+import { useTheme } from '@/providers/ThemeProvider';
+import { useToast } from '@/providers/ToastProvider';
+import { Content } from '@/types/content.type';
+import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { doc, updateDoc } from 'firebase/firestore';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -21,10 +27,10 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from "react-native";
-import Pdf from "react-native-pdf";
-import { Circle, Svg } from "react-native-svg";
-const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
+} from 'react-native';
+import Pdf from 'react-native-pdf';
+import { Circle, Svg } from 'react-native-svg';
+const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
 const ContentReaderScreen = () => {
   const params = useLocalSearchParams();
@@ -37,18 +43,13 @@ const ContentReaderScreen = () => {
 
   const [content, setContent] = useState<Content | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [pdfLoadProgress, setPdfLoadProgress] = useState(0);
-  const [isSaving, setIsSaving] = useState(false);
   const [position, setPosition] = useState(0);
   const { saveProgress } = useContentProgressSaver();
-  const [showControls, setShowControls] = useState(true);
   const [nextEpisode, setNextEpisode] = useState<Content | null>(null);
   const controlsOpacity = useRef(new Animated.Value(1)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
-  const controlsTimeout = useRef<NodeJS.Timeout | null>(null);
-  const pdfOpacity = useRef(new Animated.Value(0)).current;
   const skeletonOpacity = useRef(new Animated.Value(1)).current;
-
+  const [isSaving, setIsSaving] = useState(false);
   const AnimatedCircle = Animated.createAnimatedComponent(Circle);
   const SIZE = 120;
   const STROKE_WIDTH = 10;
@@ -65,30 +66,50 @@ const ContentReaderScreen = () => {
 
   const isCompleted = percentComplete >= 100;
 
-  useEffect(() => {
-    loadContent();
-  }, [contentId]);
+  const trackView = useCallback(
+    async (contentData: any) => {
+      if (!user?.uid || !contentId) return;
+      try {
+        const contentRef = doc(firestore, 'contents', contentId);
+        const currentViewIds = Array.isArray(contentData.viewIds)
+          ? [...contentData.viewIds]
+          : [];
+        if (!currentViewIds.includes(user.uid)) {
+          currentViewIds.push(user.uid);
+          await updateDoc(contentRef, {
+            viewIds: currentViewIds,
+          });
+        }
+      } catch (error) {
+        console.error('Error tracking view:', error);
+      }
+    },
+    [contentId, user?.uid],
+  );
 
-  const loadContent = async () => {
+  const loadContent = useCallback(async () => {
     setIsLoading(true);
-    setPdfLoadProgress(0);
     try {
       const data = await fetchContentById(contentId);
       if (data) {
         setContent(data);
         await trackView(data);
       } else {
-        showToast("Content not found", "error");
+        showToast('Content not found', 'error');
         router.back();
       }
     } catch (error) {
-      console.error("Error loading content:", error);
-      showToast("Failed to load content", "error");
+      console.error('Error loading content:', error);
+      showToast('Failed to load content', 'error');
       router.back();
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [contentId, fetchContentById, router, showToast, trackView]);
+
+  useEffect(() => {
+    loadContent();
+  }, [loadContent]);
 
   useEffect(() => {
     if (!content) return;
@@ -100,30 +121,12 @@ const ContentReaderScreen = () => {
       const next = sorted.find((e) => e.collectionNum > content.collectionNum);
       setNextEpisode(next ?? null);
     });
-  }, [content]);
+  }, [content, fetchContentsByCollection]);
 
-  // console.log("nextEpisode", nextEpisode);
-
-  const trackView = async (contentData: any) => {
-    if (!user?.uid || !contentId) return;
-    try {
-      const contentRef = doc(firestore, "contents", contentId);
-      const currentViewIds = Array.isArray(contentData.viewIds)
-        ? [...contentData.viewIds]
-        : [];
-      if (!currentViewIds.includes(user.uid)) {
-        currentViewIds.push(user.uid);
-        await updateDoc(contentRef, {
-          viewIds: currentViewIds,
-        });
-      }
-    } catch (error) {
-      console.error("Error tracking view:", error);
-    }
-  };
-
-  const handleSaveProgress = async () => {
+  const handleSaveProgress = useCallback(async () => {
     if (!user?.uid || !content) return;
+    if (isSaving) return;
+    setIsSaving(true);
 
     router.back();
 
@@ -133,15 +136,26 @@ const ContentReaderScreen = () => {
       content,
       duration: content.length,
       position,
-      mode: "reading",
+      mode: 'reading',
     }).then((completed) => {
       if (completed) {
-        showToast("Book completed! 🎉 Coins rewarded.", "success");
+        showToast('Book completed! 🎉 Coins rewarded.', 'success');
       }
+    }).finally(() => {
+      setIsSaving(false);
     });
-  };
+  }, [
+    content,
+    contentId,
+    isSaving,
+    position,
+    router,
+    saveProgress,
+    showToast,
+    user?.uid,
+  ]);
 
-  const handleGoNextEpisode = () => {
+  const handleGoNextEpisode = useCallback(() => {
     if (!nextEpisode) return;
     if (!user?.uid || !content) return;
 
@@ -153,13 +167,22 @@ const ContentReaderScreen = () => {
       content,
       duration: content.length,
       position,
-      mode: "reading",
+      mode: 'reading',
     }).then((completed) => {
       if (completed) {
-        showToast("Book completed! 🎉 Coins rewarded.", "success");
+        showToast('Book completed! 🎉 Coins rewarded.', 'success');
       }
     });
-  };
+  }, [
+    content,
+    contentId,
+    nextEpisode,
+    position,
+    router,
+    saveProgress,
+    showToast,
+    user?.uid,
+  ]);
 
   const renderLoadingSkeleton = (progress: number) => {
     const progressPercentage = Math.round(progress * 100);
@@ -181,8 +204,8 @@ const ContentReaderScreen = () => {
           style={{
             width: SIZE,
             height: SIZE,
-            justifyContent: "center",
-            alignItems: "center",
+            justifyContent: 'center',
+            alignItems: 'center',
           }}
         >
           <Svg width={SIZE} height={SIZE}>
@@ -213,9 +236,9 @@ const ContentReaderScreen = () => {
           {/* Centered Percentage */}
           <View
             style={{
-              position: "absolute",
-              justifyContent: "center",
-              alignItems: "center",
+              position: 'absolute',
+              justifyContent: 'center',
+              alignItems: 'center',
             }}
           >
             <Text style={styles.progressText}>{progressPercentage}%</Text>
@@ -253,7 +276,7 @@ const ContentReaderScreen = () => {
   if (isLoading) {
     return (
       <BackgroundWrapper
-        style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+        style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
       >
         <ActivityIndicator />
       </BackgroundWrapper>
@@ -297,7 +320,6 @@ const ContentReaderScreen = () => {
             renderLoadingSkeleton(progress)
           }
           onLoadProgress={(percent) => {
-            setPdfLoadProgress(percent);
             progressAnim.setValue(percent);
           }}
           onLoadComplete={() => {
@@ -307,9 +329,9 @@ const ContentReaderScreen = () => {
             setPosition(pageNumber);
           }}
           onError={(error) => {
-            console.error("PDF Error:", error);
+            console.error('PDF Error:', error);
             setIsLoading(false);
-            showToast("Failed to load PDF", "error");
+            showToast('Failed to load PDF', 'error');
           }}
           style={styles.pdf}
           spacing={10}
@@ -321,14 +343,14 @@ const ContentReaderScreen = () => {
             styles.headerControls,
             {
               opacity: controlsOpacity,
-              backgroundColor: theme.colors.surfaceVariant + "CC",
+              backgroundColor: theme.colors.surfaceVariant + 'CC',
             },
           ]}
         >
           <TouchableOpacity
             style={[
               styles.controlButton,
-              { backgroundColor: theme.colors.primary + "20" },
+              { backgroundColor: theme.colors.primary + '20' },
             ]}
             onPress={handleSaveProgress}
             disabled={isSaving}
@@ -364,7 +386,7 @@ const ContentReaderScreen = () => {
               width: 50,
               height: 50,
               borderRadius: 25,
-              objectFit: "cover",
+              objectFit: 'cover',
             }}
           />
         </Animated.View>
@@ -374,14 +396,14 @@ const ContentReaderScreen = () => {
             styles.progressContainer,
             {
               opacity: controlsOpacity,
-              backgroundColor: theme.colors.surfaceVariant + "CC",
+              backgroundColor: theme.colors.surfaceVariant + 'CC',
             },
           ]}
         >
           <View
             style={[
               styles.progressBar,
-              { backgroundColor: theme.colors.surface + "80" },
+              { backgroundColor: theme.colors.surface + '80' },
             ]}
           >
             <View
@@ -468,16 +490,16 @@ const styles = StyleSheet.create({
     height: screenHeight,
   },
   skeletonContainer: {
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     padding: 20,
     gap: 30,
-    backgroundColor: "transparent",
+    backgroundColor: 'transparent',
   },
   progressRingContainer: {
-    position: "relative",
-    alignItems: "center",
-    justifyContent: "center",
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 20,
   },
   progressRingOuter: {
@@ -485,34 +507,34 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 50,
     borderWidth: 4,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   progressRingInner: {
     width: 92,
     height: 92,
     borderRadius: 46,
     borderWidth: 4,
-    borderLeftColor: "transparent",
-    borderBottomColor: "transparent",
-    borderRightColor: "transparent",
-    position: "absolute",
+    borderLeftColor: 'transparent',
+    borderBottomColor: 'transparent',
+    borderRightColor: 'transparent',
+    position: 'absolute',
   },
   progressPercentage: {
-    position: "absolute",
+    position: 'absolute',
     fontSize: 18,
-    fontFamily: "Fredoka_600SemiBold",
+    fontFamily: 'Fredoka_600SemiBold',
   },
   skeletonCard: {
-    width: "100%",
+    width: '100%',
     maxWidth: 400,
     height: 300,
     padding: 0,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   skeletonImage: {
-    width: "100%",
-    height: "60%",
+    width: '100%',
+    height: '60%',
     borderRadius: 12,
   },
   skeletonContent: {
@@ -522,20 +544,20 @@ const styles = StyleSheet.create({
   skeletonTitle: {
     height: 24,
     borderRadius: 6,
-    width: "70%",
+    width: '70%',
   },
   skeletonText: {
     height: 16,
     borderRadius: 4,
-    width: "90%",
+    width: '90%',
   },
   loadingText: {
     fontSize: 16,
-    fontFamily: "Fredoka_500Medium",
+    fontFamily: 'Fredoka_500Medium',
     marginTop: 10,
   },
   dotsContainer: {
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 8,
     marginTop: 10,
   },
@@ -545,12 +567,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   headerControls: {
-    position: "absolute",
-    top: Platform.OS === "ios" ? 50 : 20,
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 50 : 20,
     left: 10,
     right: 10,
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     padding: 15,
     borderRadius: 20,
     zIndex: 20,
@@ -559,8 +581,8 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   headerTitleContainer: {
     flex: 1,
@@ -568,17 +590,17 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontFamily: "Fredoka_600SemiBold",
-    textAlign: "center",
+    fontFamily: 'Fredoka_600SemiBold',
+    textAlign: 'center',
   },
   headerSubtitle: {
     fontSize: 14,
-    fontFamily: "Fredoka_400Regular",
-    textAlign: "center",
+    fontFamily: 'Fredoka_400Regular',
+    textAlign: 'center',
     marginTop: 2,
   },
   progressContainer: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 20,
     left: 10,
     right: 10,
@@ -587,25 +609,25 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   progressBar: {
-    width: "100%",
+    width: '100%',
     height: 6,
     borderRadius: 3,
-    overflow: "hidden",
+    overflow: 'hidden',
     marginBottom: 10,
   },
   progressFill: {
-    height: "100%",
+    height: '100%',
     borderRadius: 3,
   },
   progressText: {
     fontSize: 14,
-    fontFamily: "Fredoka_500Medium",
-    textAlign: "center",
-    color: "#fff",
+    fontFamily: 'Fredoka_500Medium',
+    textAlign: 'center',
+    color: '#fff',
   },
   quickIndicator: {
-    position: "absolute",
-    top: Platform.OS === "ios" ? 60 : 30,
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 60 : 30,
     right: 20,
     paddingHorizontal: 15,
     paddingVertical: 8,
@@ -614,21 +636,21 @@ const styles = StyleSheet.create({
   },
   quickIndicatorText: {
     fontSize: 14,
-    fontFamily: "Fredoka_500Medium",
+    fontFamily: 'Fredoka_500Medium',
   },
   modalBackground: {
     ...StyleSheet.absoluteFillObject,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.7)",
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.7)',
     zIndex: 30,
   },
   modalContainer: {
     padding: 30,
-    alignItems: "center",
+    alignItems: 'center',
   },
   savingLoader: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 20,
   },
   savingSpinner: {
@@ -636,59 +658,59 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 25,
     borderWidth: 3,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   savingSpinnerInner: {
     width: 40,
     height: 40,
     borderRadius: 20,
     borderWidth: 3,
-    borderLeftColor: "transparent",
-    borderBottomColor: "transparent",
+    borderLeftColor: 'transparent',
+    borderBottomColor: 'transparent',
   },
   modalText: {
     fontSize: 18,
-    fontFamily: "Fredoka_600SemiBold",
+    fontFamily: 'Fredoka_600SemiBold',
   },
   errorContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     gap: 20,
     padding: 20,
   },
   errorText: {
     fontSize: 18,
-    fontFamily: "Fredoka_500Medium",
-    textAlign: "center",
+    fontFamily: 'Fredoka_500Medium',
+    textAlign: 'center',
   },
   backButton: {
     marginTop: 20,
     paddingVertical: 12,
     paddingHorizontal: 30,
     borderRadius: 25,
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   backButtonText: {
     fontSize: 16,
-    fontFamily: "Fredoka_600SemiBold",
+    fontFamily: 'Fredoka_600SemiBold',
   },
   completedBox: { gap: 10, marginTop: 4 },
   completedTitle: {
     fontSize: 14,
-    fontFamily: "Fredoka_600SemiBold",
-    textAlign: "center",
+    fontFamily: 'Fredoka_600SemiBold',
+    textAlign: 'center',
   },
   completedSubtitle: {
     fontSize: 13,
-    fontFamily: "Fredoka_400Regular",
-    textAlign: "center",
+    fontFamily: 'Fredoka_400Regular',
+    textAlign: 'center',
   },
   nextEpisodeButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingVertical: 12,
     paddingHorizontal: 14,
     borderRadius: 14,
@@ -697,7 +719,7 @@ const styles = StyleSheet.create({
   nextEpisodeButtonText: {
     flex: 1,
     fontSize: 14,
-    fontFamily: "Fredoka_600SemiBold",
+    fontFamily: 'Fredoka_600SemiBold',
   },
 });
 export default ContentReaderScreen;

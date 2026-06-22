@@ -11,7 +11,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { useVideoPlayer, VideoSource, VideoView } from 'expo-video';
 import { doc, updateDoc } from 'firebase/firestore';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Dimensions,
@@ -35,7 +35,6 @@ const MediaPlayerScreen = () => {
   const [isLoadingContent, setIsLoadingContent] = useState(true);
   const [showLoader, setShowLoader] = useState(true);
   const [hasTrackedView, setHasTrackedView] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const { saveProgress } = useContentProgressSaver();
 
   const videoSource: VideoSource | null = useMemo(
@@ -54,30 +53,32 @@ const MediaPlayerScreen = () => {
     status: player.status,
   });
 
-  useEffect(() => {
-    const loadContent = async () => {
-      setIsLoadingContent(true);
-      try {
-        const data = await fetchContentById(contentId);
-        if (!data) {
-          showToast('Content not found', 'error');
-          router.back();
-          return;
-        }
-        setContent(data);
-      } catch (err) {
-        console.error(err);
-        showToast('Failed to load content', 'error');
+  const loadContent = useCallback(async () => {
+    if (!contentId) return;
+
+    setIsLoadingContent(true);
+    try {
+      const data = await fetchContentById(contentId);
+      if (!data) {
+        showToast('Content not found', 'error');
         router.back();
-      } finally {
-        setIsLoadingContent(false);
+        return;
       }
-    };
+      setContent(data);
+    } catch (err) {
+      console.error(err);
+      showToast('Failed to load content', 'error');
+      router.back();
+    } finally {
+      setIsLoadingContent(false);
+    }
+  }, [contentId, fetchContentById, router, showToast]);
 
-    if (contentId) loadContent();
-  }, [contentId]);
+  useEffect(() => {
+    loadContent();
+  }, [loadContent]);
 
-  const cleanupPlayer = async () => {
+  const cleanupPlayer = useCallback(async () => {
     try {
       player.pause();
       player.seekBy(0);
@@ -88,13 +89,13 @@ const MediaPlayerScreen = () => {
     } catch (e) {
       console.log('Cleanup error', e);
     }
-  };
+  }, [player]);
 
   useEffect(() => {
     return () => {
       cleanupPlayer();
     };
-  }, []);
+  }, [cleanupPlayer]);
 
   useEffect(() => {
     if (!content || !user?.uid || hasTrackedView) return;
@@ -119,7 +120,7 @@ const MediaPlayerScreen = () => {
     };
 
     trackView();
-  }, [content, user?.uid]);
+  }, [content, contentId, hasTrackedView, user?.uid]);
 
   const lockLandscape = async () => {
     await ScreenOrientation.lockAsync(
@@ -133,7 +134,7 @@ const MediaPlayerScreen = () => {
     );
   };
 
-  const handleSaveProgress = async () => {
+  const handleSaveProgress = useCallback(async () => {
     if (!user?.uid || !content) return;
 
     router.back();
@@ -150,7 +151,7 @@ const MediaPlayerScreen = () => {
         showToast('Video completed! 🎉 Coins rewarded.', 'success');
       }
     });
-  };
+  }, [content, contentId, player.currentTime, player.duration, router, saveProgress, showToast, user?.uid]);
 
   if (isLoadingContent || !content) {
     return (
