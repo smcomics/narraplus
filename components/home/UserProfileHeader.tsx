@@ -1,12 +1,10 @@
-// components/home/ProfileHeader.tsx
-import { auth } from "@/firebase";
-import { useBackgroundAudio } from "@/providers/BackgroundAudioProvider";
-import { useProfile } from "@/providers/ProfileProvider";
-import { useTheme } from "@/providers/ThemeProvider";
-import { DarkTheme } from "@/theme/theme";
-import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import React, { useEffect, useMemo, useRef } from "react";
+import { useBackgroundAudio } from '@/providers/BackgroundAudioProvider';
+import { useProfile } from '@/providers/ProfileProvider';
+import { useTheme } from '@/providers/ThemeProvider';
+import { DarkTheme } from '@/theme/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import React, { useEffect, useMemo, useRef } from 'react';
 import {
   Animated,
   Easing,
@@ -14,9 +12,9 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from "react-native";
-import ContentImage from "../ui/ContentImage";
-import { GlassCard } from "../ui/GlassCard";
+} from 'react-native';
+import ContentImage from '../ui/ContentImage';
+import { GlassCard } from '../ui/GlassCard';
 
 const WAVE_BARS = 5;
 
@@ -33,7 +31,7 @@ const ProfileHeader = () => {
   ).current;
 
   const navigateToProfile = () => {
-    router.push("/(protected)/account");
+    router.push('/(protected)/account');
   };
 
   // Slide + fade loop (native driver safe)
@@ -96,7 +94,7 @@ const ProfileHeader = () => {
     outputRange: [1, 0.6, 0.6, 1],
   });
 
-  const displayName = auth.currentUser?.displayName || "Comic Reader";
+  const displayName = profile?.displayName || 'Comic Reader';
   const streak = profile?.streak?.currentDay || 0;
 
   const cardStyle = useMemo(
@@ -120,7 +118,7 @@ const ProfileHeader = () => {
               <View
                 style={[
                   styles.fallbackAvatar,
-                  { backgroundColor: theme.colors.primary + "20" },
+                  { backgroundColor: theme.colors.primary + '20' },
                 ]}
               >
                 <Ionicons
@@ -141,7 +139,7 @@ const ProfileHeader = () => {
                 style={[styles.userName, { color: theme.colors.text }]}
                 numberOfLines={1}
               >
-                {displayName.split(" ")[0]}
+                {displayName.split(' ')[0]}
               </Text>
             </View>
           </TouchableOpacity>
@@ -178,8 +176,8 @@ const ProfileHeader = () => {
             {
               borderTopColor: theme.colors.surface,
               backgroundColor: playingNow
-                ? theme.colors.primary + "10"
-                : "transparent",
+                ? theme.colors.primary + '10'
+                : 'transparent',
             },
           ]}
         >
@@ -261,68 +259,68 @@ export default ProfileHeader;
 
 const styles = StyleSheet.create({
   content: {
-    flexDirection: "row",
+    flexDirection: 'row',
     padding: DarkTheme.padding.glass,
-    alignItems: "center",
+    alignItems: 'center',
   },
   userSection: {
     flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
   },
   fallbackAvatar: {
     width: 40,
     height: 40,
     borderRadius: 10,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   userInfo: {
     flex: 1,
   },
   greeting: {
     fontSize: 12,
-    fontFamily: "Fredoka_300Light",
+    fontFamily: 'Fredoka_300Light',
     marginBottom: 2,
   },
   userName: {
     fontSize: 18,
-    fontFamily: "Fredoka_600SemiBold",
+    fontFamily: 'Fredoka_600SemiBold',
   },
 
   streakContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 14,
-    backgroundColor: DarkTheme.colors.primary + "20",
+    backgroundColor: DarkTheme.colors.primary + '20',
   },
   streakIcon: {
     width: 25,
     height: 25,
     borderRadius: 20,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   streakInfo: {
-    alignItems: "center",
+    alignItems: 'center',
   },
   streakNumber: {
     fontSize: 18,
-    fontFamily: "Fredoka_700Bold",
+    fontFamily: 'Fredoka_700Bold',
     lineHeight: 20,
   },
   streakLabel: {
     fontSize: 10,
-    fontFamily: "Fredoka_400Regular",
+    fontFamily: 'Fredoka_400Regular',
   },
 
   playingNowContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: DarkTheme.padding.glass,
     paddingVertical: DarkTheme.spacing.sm,
     borderTopWidth: 1,
@@ -331,8 +329,8 @@ const styles = StyleSheet.create({
   },
 
   waveformContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 3,
     height: 20,
   },
@@ -345,24 +343,24 @@ const styles = StyleSheet.create({
 
   textContainer: {
     flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: DarkTheme.spacing.xs,
   },
   playingNowLabel: {
     fontSize: 12,
-    fontFamily: "Fredoka_400Regular",
+    fontFamily: 'Fredoka_400Regular',
   },
   playingNowText: {
     fontSize: 12,
-    fontFamily: "Fredoka_500Medium",
+    fontFamily: 'Fredoka_500Medium',
   },
 
   liveIndicatorContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
-    backgroundColor: "rgba(76, 175, 80, 0.1)",
+    backgroundColor: 'rgba(76, 175, 80, 0.1)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
@@ -374,7 +372,7 @@ const styles = StyleSheet.create({
   },
   liveText: {
     fontSize: 8,
-    fontFamily: "Fredoka_600SemiBold",
+    fontFamily: 'Fredoka_600SemiBold',
     letterSpacing: 0.5,
   },
 });

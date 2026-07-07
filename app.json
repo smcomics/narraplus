@@ -6,17 +6,21 @@
     "icon": "./assets/icon.png",
     "scheme": "smcomics",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "experiments": {
       "typedRoutes": true
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
-      "buildNumber": "2",
+      "buildNumber": "4",
       "supportsTablet": true,
       "bundleIdentifier": "com.ios.narraplus",
-      "associatedDomains": ["applinks:smcomicsapp.com"],
+      "associatedDomains": [
+        "applinks:smcomicsapp.com"
+      ],
       "requireFullScreen": true,
+      "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "GADApplicationIdentifier": "ca-app-pub-1115499314550450~3417201792"
@@ -32,7 +36,6 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
       "package": "com.simplesoul.smcomicsdev",
       "intentFilters": [
         {
@@ -45,7 +48,10 @@
               "pathPrefix": "/"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ],
       "blockedPermissions": [
@@ -72,6 +78,7 @@
     },
     "plugins": [
       "@react-native-google-signin/google-signin",
+      "expo-apple-authentication",
       "expo-router",
       [
         "expo-splash-screen",
@@ -116,8 +123,8 @@
       [
         "expo-video",
         {
-          "supportsBackgroundPlayback": true,
-          "supportsPictureInPicture": true
+          "supportsBackgroundPlayback": false,
+          "supportsPictureInPicture": false
         }
       ],
       [
@@ -131,7 +138,8 @@
         {
           "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone."
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "owner": "smcomicsnaija"
   },

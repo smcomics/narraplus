@@ -1,15 +1,15 @@
-import { firestore } from "@/firebase";
-import { UserProfile } from "@/types/profile.type";
-import { UserSubscription } from "@/types/subscription.type";
-import { doc, onSnapshot, updateDoc } from "firebase/firestore";
+import { firestore } from '@/firebase';
+import { UserProfile } from '@/types/profile.type';
+import { UserSubscription } from '@/types/subscription.type';
+import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import {
   createContext,
   ReactNode,
   useContext,
   useEffect,
   useState,
-} from "react";
-import { useAuth } from "./AuthProvider";
+} from 'react';
+import { useAuth } from './AuthProvider';
 
 type ProfileContext = {
   profile: UserProfile | undefined;
@@ -28,18 +28,17 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
   const fetchUserProfile = () => {
     if (!user) return;
 
-    const userRef = doc(firestore, "users", user.uid);
+    const userRef = doc(firestore, 'users', user.uid);
     return onSnapshot(userRef, async (snapshot) => {
       if (!snapshot.exists()) return;
-
       const data = { id: snapshot.id, ...snapshot.data() } as UserProfile;
 
       // Check coin-based subscription
       const subscription = data.subscription as UserSubscription | undefined;
 
       if (
-        subscription?.status === "active" &&
-        subscription.subscriptionMethod === "coin"
+        subscription?.status === 'active' &&
+        subscription.subscriptionMethod === 'coin'
       ) {
         const now = new Date();
         const nextPaymentDate = subscription.nextPaymentDate
@@ -50,16 +49,16 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
           try {
             // Mark subscription as expired
             await updateDoc(userRef, {
-              "subscription.status": "expired",
-              "subscription.nextPaymentDate": null,
-              "subscription.plan": "Free",
+              'subscription.status': 'expired',
+              'subscription.nextPaymentDate': null,
+              'subscription.plan': 'Free',
             });
 
-            data.subscription.status = "expired";
+            data.subscription.status = 'expired';
             data.subscription.nextPaymentDate = null;
-            data.subscription.plan = "Free";
+            data.subscription.plan = 'Free';
           } catch (error) {
-            console.error("Error updating expired coin subscription:", error);
+            console.error('Error updating expired coin subscription:', error);
           }
         }
       }
@@ -81,18 +80,18 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
   }, [user]);
 
   const isPremium =
-    profile?.subscription?.status === "active" &&
-    profile?.subscription?.plan !== "Free";
+    profile?.subscription?.status === 'active' &&
+    profile?.subscription?.plan !== 'Free';
 
   const updateProfile = async (updatedProfile: Partial<UserProfile>) => {
     if (!user) return;
 
-    const userRef = doc(firestore, "users", user.uid);
+    const userRef = doc(firestore, 'users', user.uid);
 
     try {
       await updateDoc(userRef, updatedProfile);
     } catch (error) {
-      console.error("Error updating profile:", error);
+      console.error('Error updating profile:', error);
       throw error;
     }
   };

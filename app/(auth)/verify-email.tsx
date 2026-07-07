@@ -63,7 +63,7 @@ export default function VerifyEmailScreen() {
   const params = useLocalSearchParams();
   const email = params.email as string;
   const username = params.username as string;
-  const phone = params.phone as string;
+  const phone = (params.phone as string) ?? '';
   const referral_code = params.referral_code as string;
   const userId = params.userId as string;
 

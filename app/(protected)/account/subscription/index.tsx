@@ -1,11 +1,18 @@
 import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
+import { Button } from '@/components/ui/Button';
 import { CurrentSubscription } from '@/components/subscription/CurrentSubscription';
 import { SubscriptionCard } from '@/components/subscription/SubscriptionCard';
 import Back from '@/components/ui/Back';
 import { useProfile } from '@/providers/ProfileProvider';
 import { useSubscription } from '@/providers/SubscriptionProvider';
 import { useTheme } from '@/providers/ThemeProvider';
+import { useToast } from '@/providers/ToastProvider';
 import { SubscriptionPlan } from '@/types/subscription.type';
+import {
+  canUseSubscriptionPurchase,
+  isIOSSubscriptionPurchaseDisabled,
+  subscriptionUnavailableMessage,
+} from '@/utils/subscriptionAccess';
 import { useRouter } from 'expo-router';
 import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -13,6 +20,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 export default function SubscriptionScreen() {
   const { theme } = useTheme();
   const router = useRouter();
+  const { showToast } = useToast();
   const { plans, isLoading } = useSubscription();
   const { profile } = useProfile();
 
@@ -22,7 +30,39 @@ export default function SubscriptionScreen() {
     return filtered.sort((a, b) => a.price - b.price);
   }, [plans]);
 
+  if (isIOSSubscriptionPurchaseDisabled) {
+    return (
+      <BackgroundWrapper variant="withCircles" paddingBottom={0}>
+        <View style={styles.loadingContainer}>
+          <Text style={[styles.loadingText, { color: theme.colors.text }]}>
+            Free access on iOS
+          </Text>
+          <Text
+            style={[
+              styles.sectionSubtitle,
+              { color: theme.colors.textSecondary, textAlign: 'center' },
+            ]}
+          >
+            Subscriptions are unavailable on iOS in this version. The app
+            remains fully usable without them.
+          </Text>
+          <Button
+            title="Continue to Home"
+            onPress={() => router.replace('/(protected)/home')}
+            size="small"
+            style={{ marginTop: 16 }}
+          />
+        </View>
+      </BackgroundWrapper>
+    );
+  }
+
   const handleSubscribe = async (selectedPlan: SubscriptionPlan) => {
+    if (!canUseSubscriptionPurchase) {
+      showToast(subscriptionUnavailableMessage, 'info');
+      return;
+    }
+
     router.push({
       pathname: '/(protected)/payment',
       params: {
@@ -68,6 +108,28 @@ export default function SubscriptionScreen() {
           </View>
 
           <View style={styles.plansGrid}>
+            {isIOSSubscriptionPurchaseDisabled && (
+              <View
+                style={[
+                  styles.faqItem,
+                  { backgroundColor: theme.colors.surfaceVariant },
+                ]}
+              >
+                <Text
+                  style={[styles.faqQuestion, { color: theme.colors.text }]}
+                >
+                  Purchases unavailable on iOS
+                </Text>
+                <Text
+                  style={[
+                    styles.faqAnswer,
+                    { color: theme.colors.textSecondary },
+                  ]}
+                >
+                  {subscriptionUnavailableMessage}
+                </Text>
+              </View>
+            )}
             {availablePlans.map((plan) => (
               <SubscriptionCard
                 key={plan.id}

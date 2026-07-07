@@ -10,7 +10,6 @@ import { PostMedia } from '@/types/community.types';
 import { multiImagePicker } from '@/utils/ImagePicker';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Checkbox from 'expo-checkbox';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -174,11 +173,15 @@ export default function CreatePostScreen() {
             <View
               style={{ gap: 5, flexDirection: 'row', alignItems: 'center' }}
             >
-              <Checkbox
-                value={allowInteractions}
-                color={theme.colors.primary}
-                onValueChange={setAllowInteractions}
-              />
+              <TouchableOpacity
+                onPress={() => setAllowInteractions(!allowInteractions)}
+              >
+                <Ionicons
+                  name={allowInteractions ? 'square-outline' : 'checkbox'}
+                  size={20}
+                  color={theme.colors.primary}
+                />
+              </TouchableOpacity>
               <Text
                 style={[
                   styles.actionText,

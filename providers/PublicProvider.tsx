@@ -16,12 +16,14 @@ import React, {
     useCallback,
     useContext,
     useEffect,
+    useMemo,
     useRef,
     useState,
 } from "react";
 
 const CONTENTS_TABLE = "contents";
 const COLLECTIONS_TABLE = "collections";
+const CACHE_DURATION = 10 * 60 * 1000;
 
 export interface PublicContentContextType {
   featuredContents: Content[];
@@ -71,8 +73,6 @@ export const PublicContentProvider = ({
   const collectionCacheRef = useRef<
     Map<string, { data: Collection; timestamp: number }>
   >(new Map());
-  const CACHE_DURATION = 10 * 60 * 1000;
-
   const fetchFeaturedContents = useCallback(async () => {
     try {
       const q = query(
@@ -244,30 +244,50 @@ export const PublicContentProvider = ({
   );
 
   useEffect(() => {
+    const contentCache = contentCacheRef.current;
+    const collectionCache = collectionCacheRef.current;
+
     fetchFeaturedContents();
     fetchTrendingContents();
     fetchRecentContents();
     fetchPreviewCollections();
 
     return () => {
-      contentCacheRef.current.clear();
-      collectionCacheRef.current.clear();
+      contentCache.clear();
+      collectionCache.clear();
     };
-  }, []);
+  }, [
+    fetchFeaturedContents,
+    fetchPreviewCollections,
+    fetchRecentContents,
+    fetchTrendingContents,
+  ]);
+
+  const contextValue = useMemo(
+    () => ({
+      featuredContents,
+      trendingContents,
+      recentContents,
+      previewCollections,
+      getContentPreview,
+      getCollectionPreview,
+      getContentsByCollection,
+      loading,
+    }),
+    [
+      featuredContents,
+      trendingContents,
+      recentContents,
+      previewCollections,
+      getContentPreview,
+      getCollectionPreview,
+      getContentsByCollection,
+      loading,
+    ],
+  );
 
   return (
-    <PublicContentContext.Provider
-      value={{
-        featuredContents,
-        trendingContents,
-        recentContents,
-        previewCollections,
-        getContentPreview,
-        getCollectionPreview,
-        getContentsByCollection,
-        loading,
-      }}
-    >
+    <PublicContentContext.Provider value={contextValue}>
       {children}
     </PublicContentContext.Provider>
   );

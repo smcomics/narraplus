@@ -17,6 +17,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -27,6 +28,7 @@ const CONTENTS_TABLE = 'contents';
 const COLLECTIONS_TABLE = 'collections';
 const USERS_TABLE = 'users';
 const CONTENT_PROGRESS_TABLE = 'contentProgress';
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
 export interface FilterOptions {
   categoryId?: string | null;
@@ -68,7 +70,10 @@ export interface ContentContextType {
   };
 
   fetchContentsByCollection: (collectionId: string) => Promise<Content[]>;
-  fetchContentById: (contentId: string) => Promise<Content | null>;
+  fetchContentById: (
+    contentId: string,
+    forceRefresh?: boolean,
+  ) => Promise<Content | null>;
   fetchCollectionById: (collectionId: string) => Promise<Collection | null>;
   fetchContentsByCategory: (categoryId: string) => Promise<Content[]>;
   fetchContentsByFilter: (filters: FilterOptions) => Promise<Content[]>;
@@ -126,135 +131,171 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
   const collectionCacheRef = useRef<
     Map<string, { data: Collection; timestamp: number }>
   >(new Map());
-  const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
   const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchRequestIdRef = useRef(0);
+  const isMountedRef = useRef(true);
 
-  const searchContents = useCallback(async (search: string) => {
-    if (searchTimeoutRef.current) {
-      clearTimeout(searchTimeoutRef.current);
-    }
-
-    if (!search.trim()) {
-      clearSearchResults();
-      return;
-    }
-
-    // Debounce: wait 500ms before searching
-    searchTimeoutRef.current = setTimeout(async () => {
-      setLoading((prev) => ({ ...prev, search: true }));
-      setIsSearching(true);
-      setSearchError(null);
-
-      try {
-        const searchQuery = search.toLowerCase().trim();
-
-        const q1 = query(
-          collection(firestore, CONTENTS_TABLE),
-          where('status', '==', 'published'),
-          where('title', '>=', searchQuery),
-          where('title', '<=', searchQuery + '\uf8ff'),
-          limit(20),
-        );
-
-        const q2 = query(
-          collection(firestore, CONTENTS_TABLE),
-          where('status', '==', 'published'),
-          where('key', '>=', searchQuery),
-          where('key', '<=', searchQuery + '\uf8ff'),
-          limit(20),
-        );
-
-        const [snap1, snap2] = await Promise.all([getDocs(q1), getDocs(q2)]);
-
-        const results = new Map<string, Content>();
-
-        snap1.docs.forEach((doc) => {
-          const content = { id: doc.id, ...doc.data() } as Content;
-          results.set(doc.id, content);
-        });
-
-        snap2.docs.forEach((doc) => {
-          const content = { id: doc.id, ...doc.data() } as Content;
-          results.set(doc.id, content);
-        });
-
-        setSearchResults(Array.from(results.values()));
-      } catch (error: any) {
-        console.error('Search error:', error);
-        setSearchError(error.message || 'Search failed');
-        setSearchResults([]);
-      } finally {
-        setLoading((prev) => ({ ...prev, search: false }));
+  useEffect(() => {
+    return () => {
+      isMountedRef.current = false;
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
       }
-    }, 500);
+    };
   }, []);
 
-  const fetchContentsByFilter = async (
-    filters: FilterOptions,
-  ): Promise<Content[]> => {
-    setLoading((prev) => ({ ...prev, filter: true }));
-
-    try {
-      // Start with base query
-      const conditions: any[] = [where('status', '==', 'published')];
-
-      // Add category filter
-      if (filters.categoryId) {
-        conditions.push(where('categoryId', '==', filters.categoryId));
-      }
-
-      // Add genre filter (multiple genres - array-contains-any for OR logic)
-      if (filters.genres && filters.genres.length > 0) {
-        conditions.push(where('genres', 'array-contains-any', filters.genres));
-      }
-
-      // Create query with current conditions
-      const q = query(
-        collection(firestore, CONTENTS_TABLE),
-        ...conditions,
-        limit(50),
-      );
-
-      const snapshot = await getDocs(q);
-      let results = snapshot.docs.map(
-        (doc) => ({ id: doc.id, ...doc.data() }) as Content,
-      );
-
-      // Apply stat sorting locally
-      if (filters.stat) {
-        results.sort((a, b) => {
-          switch (filters.stat) {
-            case 'popular':
-              return (b.totalViews || 0) - (a.totalViews || 0);
-            case 'new':
-              const bTime = b.uploadedAt?.toMillis?.() || 0;
-              const aTime = a.uploadedAt?.toMillis?.() || 0;
-              return bTime - aTime;
-            case 'rating':
-              return (b.rating || 0) - (a.rating || 0);
-            default:
-              return 0;
-          }
-        });
-      }
-
-      return results;
-    } catch (error) {
-      console.error('Error fetching filtered contents:', error);
-      return [];
-    } finally {
-      setLoading((prev) => ({ ...prev, filter: false }));
-    }
-  };
-
   const clearSearchResults = useCallback(() => {
+    searchRequestIdRef.current += 1;
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+      searchTimeoutRef.current = null;
+    }
     setSearchResults([]);
     setIsSearching(false);
     setSearchError(null);
   }, []);
 
-  // Existing subscribe functions remain the same...
-  const subscribeLatest = (type: 'reading' | 'watching') => {
+  const searchContents = useCallback(
+    async (search: string) => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+
+      if (!search.trim()) {
+        clearSearchResults();
+        return;
+      }
+
+      const requestId = ++searchRequestIdRef.current;
+
+      searchTimeoutRef.current = setTimeout(async () => {
+        setLoading((prev) => ({ ...prev, search: true }));
+        setIsSearching(true);
+        setSearchError(null);
+
+        try {
+          const searchQuery = search.toLowerCase().trim();
+
+          const q1 = query(
+            collection(firestore, CONTENTS_TABLE),
+            where('status', '==', 'published'),
+            where('title', '>=', searchQuery),
+            where('title', '<=', searchQuery + '\uf8ff'),
+            limit(20),
+          );
+
+          const q2 = query(
+            collection(firestore, CONTENTS_TABLE),
+            where('status', '==', 'published'),
+            where('key', '>=', searchQuery),
+            where('key', '<=', searchQuery + '\uf8ff'),
+            limit(20),
+          );
+
+          const [snap1, snap2] = await Promise.all([getDocs(q1), getDocs(q2)]);
+
+          if (
+            !isMountedRef.current ||
+            requestId !== searchRequestIdRef.current
+          ) {
+            return;
+          }
+
+          const results = new Map<string, Content>();
+
+          snap1.docs.forEach((doc) => {
+            const content = { id: doc.id, ...doc.data() } as Content;
+            results.set(doc.id, content);
+          });
+
+          snap2.docs.forEach((doc) => {
+            const content = { id: doc.id, ...doc.data() } as Content;
+            results.set(doc.id, content);
+          });
+
+          setSearchResults(Array.from(results.values()));
+        } catch (error: any) {
+          if (
+            !isMountedRef.current ||
+            requestId !== searchRequestIdRef.current
+          ) {
+            return;
+          }
+
+          console.error('Search error:', error);
+          setSearchError(error.message || 'Search failed');
+          setSearchResults([]);
+        } finally {
+          if (
+            !isMountedRef.current ||
+            requestId !== searchRequestIdRef.current
+          ) {
+            return;
+          }
+          setLoading((prev) => ({ ...prev, search: false }));
+        }
+      }, 500);
+    },
+    [clearSearchResults],
+  );
+
+  const fetchContentsByFilter = useCallback(
+    async (filters: FilterOptions): Promise<Content[]> => {
+      setLoading((prev) => ({ ...prev, filter: true }));
+
+      try {
+        const conditions: any[] = [where('status', '==', 'published')];
+
+        if (filters.categoryId) {
+          conditions.push(where('categoryId', '==', filters.categoryId));
+        }
+
+        if (filters.genres && filters.genres.length > 0) {
+          conditions.push(
+            where('genres', 'array-contains-any', filters.genres),
+          );
+        }
+
+        const q = query(
+          collection(firestore, CONTENTS_TABLE),
+          ...conditions,
+          limit(50),
+        );
+
+        const snapshot = await getDocs(q);
+        let results = snapshot.docs.map(
+          (doc) => ({ id: doc.id, ...doc.data() }) as Content,
+        );
+
+        if (filters.stat) {
+          results.sort((a, b) => {
+            switch (filters.stat) {
+              case 'popular':
+                return (b.totalViews || 0) - (a.totalViews || 0);
+              case 'new':
+                const bTime = b.uploadedAt?.toMillis?.() || 0;
+                const aTime = a.uploadedAt?.toMillis?.() || 0;
+                return bTime - aTime;
+              case 'rating':
+                return (b.rating || 0) - (a.rating || 0);
+              default:
+                return 0;
+            }
+          });
+        }
+
+        return results;
+      } catch (error) {
+        console.error('Error fetching filtered contents:', error);
+        return [];
+      } finally {
+        setLoading((prev) => ({ ...prev, filter: false }));
+      }
+    },
+    [],
+  );
+
+  const subscribeLatest = useCallback((type: 'reading' | 'watching') => {
     const q = query(
       collection(firestore, CONTENTS_TABLE),
       where('status', '==', 'published'),
@@ -285,9 +326,9 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         setLoading((p) => ({ ...p, [type]: false }));
       },
     );
-  };
+  }, []);
 
-  const subscribeTop = (type: 'reading' | 'watching') => {
+  const subscribeTop = useCallback((type: 'reading' | 'watching') => {
     const q = query(
       collection(firestore, CONTENTS_TABLE),
       where('status', '==', 'published'),
@@ -301,17 +342,19 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         const data = snap.docs.map(
           (d) => ({ id: d.id, ...d.data() }) as Content,
         );
-        type === 'reading'
-          ? setTopReadingContents(data)
-          : setTopWatchingContents(data);
+        if (type === 'reading') {
+          setTopReadingContents(data);
+        } else {
+          setTopWatchingContents(data);
+        }
       },
       (error) => {
         console.error(`Error subscribing to top ${type}:`, error);
       },
     );
-  };
+  }, []);
 
-  const subscribeCollections = (type: 'reading' | 'watching') => {
+  const subscribeCollections = useCallback((type: 'reading' | 'watching') => {
     const q = query(
       collection(firestore, COLLECTIONS_TABLE),
       where('mode', '==', type),
@@ -322,42 +365,49 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         const data = snap.docs.map(
           (d) => ({ id: d.id, ...d.data() }) as Collection,
         );
-        type === 'reading'
-          ? setCollectionsReading(data)
-          : setCollectionsWatching(data);
+        if (type === 'reading') {
+          setCollectionsReading(data);
+        } else {
+          setCollectionsWatching(data);
+        }
       },
       (error) => {
         console.error(`Error subscribing to collections ${type}:`, error);
       },
     );
-  };
+  }, []);
 
-  const subscribeProgress = (type: 'reading' | 'watching') => {
-    if (!user) return () => {};
+  const subscribeProgress = useCallback(
+    (type: 'reading' | 'watching') => {
+      if (!user) return () => {};
 
-    const q = query(
-      collection(firestore, USERS_TABLE, user.uid, CONTENT_PROGRESS_TABLE),
-      where('status', '==', 'in_progress'),
-      where('mode', '==', type),
-      limit(5),
-    );
+      const q = query(
+        collection(firestore, USERS_TABLE, user.uid, CONTENT_PROGRESS_TABLE),
+        where('status', '==', 'in_progress'),
+        where('mode', '==', type),
+        limit(5),
+      );
 
-    return onSnapshot(
-      q,
-      (snap) => {
-        const data = snap.docs.map(
-          (d) => ({ id: d.id, ...d.data() }) as ContentProgress,
-        );
+      return onSnapshot(
+        q,
+        (snap) => {
+          const data = snap.docs.map(
+            (d) => ({ id: d.id, ...d.data() }) as ContentProgress,
+          );
 
-        type === 'reading'
-          ? setProgressReading(data)
-          : setProgressWatching(data);
-      },
-      (error) => {
-        console.error(`Error subscribing to progress ${type}:`, error);
-      },
-    );
-  };
+          if (type === 'reading') {
+            setProgressReading(data);
+          } else {
+            setProgressWatching(data);
+          }
+        },
+        (error) => {
+          console.error(`Error subscribing to progress ${type}:`, error);
+        },
+      );
+    },
+    [user],
+  );
 
   useEffect(() => {
     const unsubs = [
@@ -377,7 +427,13 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
         clearTimeout(searchTimeoutRef.current);
       }
     };
-  }, [user]);
+  }, [
+    subscribeCollections,
+    subscribeLatest,
+    subscribeProgress,
+    subscribeTop,
+    user,
+  ]);
 
   const latestContents =
     mode === 'reading' ? latestReadingContents : latestWatchingContents;
@@ -389,7 +445,7 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
   const featuredContent =
     mode === 'reading' ? featuredReading : featuredWatching;
 
-  const fetchCollectionById = async (collectionId: string) => {
+  const fetchCollectionById = useCallback(async (collectionId: string) => {
     const cached = collectionCacheRef.current.get(collectionId);
     if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
       return cached.data;
@@ -411,109 +467,154 @@ export const ContentProvider = ({ children }: { children: ReactNode }) => {
       console.error('Error fetching collection:', error);
       return null;
     }
-  };
+  }, []);
 
-  const fetchContentsByCollection = async (
-    collectionId: string,
-  ): Promise<Content[]> => {
-    try {
-      const collectionQuery = query(
-        collection(firestore, CONTENTS_TABLE),
-        where('collectionId', '==', collectionId),
-        where('status', '==', 'published'),
-        orderBy('collectionNum', 'asc'),
-      );
-      const snapshot = await getDocs(collectionQuery);
-      return snapshot.docs.map(
-        (doc) => ({ id: doc.id, ...doc.data() }) as Content,
-      );
-    } catch (error) {
-      console.error('Error fetching collection contents:', error);
-      return [];
-    }
-  };
-
-  const fetchContentById = async (
-    contentId: string,
-  ): Promise<Content | null> => {
-    const cached = contentCacheRef.current.get(contentId);
-    if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
-      return cached.data;
-    }
-
-    try {
-      const docRef = doc(firestore, CONTENTS_TABLE, contentId);
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
-        const data = { id: docSnap.id, ...docSnap.data() } as Content;
-        contentCacheRef.current.set(contentId, { data, timestamp: Date.now() });
-        return data;
+  const fetchContentsByCollection = useCallback(
+    async (collectionId: string): Promise<Content[]> => {
+      try {
+        const collectionQuery = query(
+          collection(firestore, CONTENTS_TABLE),
+          where('collectionId', '==', collectionId),
+          where('status', '==', 'published'),
+          orderBy('collectionNum', 'asc'),
+        );
+        const snapshot = await getDocs(collectionQuery);
+        return snapshot.docs.map(
+          (doc) => ({ id: doc.id, ...doc.data() }) as Content,
+        );
+      } catch (error) {
+        console.error('Error fetching collection contents:', error);
+        return [];
       }
-      return null;
-    } catch (error) {
-      console.error('Error fetching content:', error);
-      return null;
-    }
-  };
+    },
+    [],
+  );
 
-  const fetchContentsByCategory = async (
-    categoryId: string,
-  ): Promise<Content[]> => {
-    try {
-      const categoryQuery = query(
-        collection(firestore, CONTENTS_TABLE),
-        where('categoryId', '==', categoryId),
-        where('status', '==', 'published'),
-        orderBy('uploadedAt', 'desc'),
-      );
-      const snapshot = await getDocs(categoryQuery);
-      return snapshot.docs.map(
-        (doc) => ({ id: doc.id, ...doc.data() }) as Content,
-      );
-    } catch (error) {
-      console.error('Error fetching category contents:', error);
-      return [];
-    }
-  };
+  const fetchContentById = useCallback(
+    async (
+      contentId: string,
+      forceRefresh = false,
+    ): Promise<Content | null> => {
+      const cached = contentCacheRef.current.get(contentId);
+
+      if (
+        !forceRefresh &&
+        cached &&
+        Date.now() - cached.timestamp < CACHE_DURATION
+      ) {
+        return cached.data;
+      }
+
+      try {
+        const docRef = doc(firestore, CONTENTS_TABLE, contentId);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+          const data = { id: docSnap.id, ...docSnap.data() } as Content;
+
+          contentCacheRef.current.set(contentId, {
+            data,
+            timestamp: Date.now(),
+          });
+
+          return data;
+        }
+
+        contentCacheRef.current.delete(contentId);
+        return null;
+      } catch (error) {
+        console.error('Error fetching content:', error);
+        return null;
+      }
+    },
+    [],
+  );
+
+  const fetchContentsByCategory = useCallback(
+    async (categoryId: string): Promise<Content[]> => {
+      try {
+        const categoryQuery = query(
+          collection(firestore, CONTENTS_TABLE),
+          where('categoryId', '==', categoryId),
+          where('status', '==', 'published'),
+          orderBy('uploadedAt', 'desc'),
+        );
+        const snapshot = await getDocs(categoryQuery);
+        return snapshot.docs.map(
+          (doc) => ({ id: doc.id, ...doc.data() }) as Content,
+        );
+      } catch (error) {
+        console.error('Error fetching category contents:', error);
+        return [];
+      }
+    },
+    [],
+  );
+
+  const contextValue = useMemo(
+    () => ({
+      latestReadingContents,
+      latestWatchingContents,
+      topReadingContents,
+      topWatchingContents,
+      collectionsReading,
+      collectionsWatching,
+      progressReading,
+      progressWatching,
+      featuredReading,
+      featuredWatching,
+
+      latestContents,
+      topContents,
+      collections,
+      inProgress,
+      featuredContent,
+
+      searchResults,
+      isSearching,
+      searchError,
+
+      loading,
+      fetchCollectionById,
+      fetchContentById,
+      fetchContentsByCollection,
+      fetchContentsByCategory,
+      fetchContentsByFilter,
+      searchContents,
+      clearSearchResults,
+    }),
+    [
+      latestReadingContents,
+      latestWatchingContents,
+      topReadingContents,
+      topWatchingContents,
+      collectionsReading,
+      collectionsWatching,
+      progressReading,
+      progressWatching,
+      featuredReading,
+      featuredWatching,
+      latestContents,
+      topContents,
+      collections,
+      inProgress,
+      featuredContent,
+      searchResults,
+      isSearching,
+      searchError,
+      loading,
+      fetchCollectionById,
+      fetchContentById,
+      fetchContentsByCollection,
+      fetchContentsByCategory,
+      fetchContentsByFilter,
+      searchContents,
+      clearSearchResults,
+    ],
+  );
 
   return (
-    <ContentContext.Provider
-      value={{
-        latestReadingContents,
-        latestWatchingContents,
-        topReadingContents,
-        topWatchingContents,
-        collectionsReading,
-        collectionsWatching,
-        progressReading,
-        progressWatching,
-        featuredReading,
-        featuredWatching,
-
-        latestContents,
-        topContents,
-        collections,
-        inProgress,
-        featuredContent,
-
-        // Search
-        searchResults,
-        isSearching,
-        searchError,
-
-        loading,
-
-        fetchCollectionById,
-        fetchContentById,
-        fetchContentsByCollection,
-        fetchContentsByCategory,
-        fetchContentsByFilter,
-
-        // Search methods
-        searchContents,
-        clearSearchResults,
-      }}
-    >
+    <ContentContext.Provider value={contextValue}>
       {children}
     </ContentContext.Provider>
   );

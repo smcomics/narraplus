@@ -1,19 +1,21 @@
-import AdGate from "@/components/AdGate";
-import CollapsingHeader from "@/components/content/CollapsingHeader";
-import ContentInfo from "@/components/content/ContentInfo";
-import GetSmCoinButton from "@/components/GetSmCoinButton";
-import { BackgroundWrapper } from "@/components/layout/BackgroundWrapper";
-import ContentDetailSkeleton from "@/components/skeleton/ContentDetailSkeleton";
-import { Button } from "@/components/ui/Button";
-import { SKIP_WITH_COIN_COST } from "@/constant/config";
-import { useContent } from "@/providers/ContentProvider";
-import { useProfile } from "@/providers/ProfileProvider";
-import { useTheme } from "@/providers/ThemeProvider";
-import { useToast } from "@/providers/ToastProvider";
-import { DarkTheme } from "@/theme/theme";
-import { Content } from "@/types/content.type";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
+import AdGate from '@/components/AdGate';
+import CollapsingHeader from '@/components/content/CollapsingHeader';
+import ContentInfo from '@/components/content/ContentInfo';
+import GetSmCoinButton from '@/components/GetSmCoinButton';
+import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
+import ContentDetailSkeleton from '@/components/skeleton/ContentDetailSkeleton';
+import { Button } from '@/components/ui/Button';
+import { SKIP_WITH_COIN_COST } from '@/constant/config';
+import { useContent } from '@/providers/ContentProvider';
+import { useProfile } from '@/providers/ProfileProvider';
+import { useTheme } from '@/providers/ThemeProvider';
+import { useToast } from '@/providers/ToastProvider';
+import { DarkTheme } from '@/theme/theme';
+import { Content } from '@/types/content.type';
+import { canAccessPremiumContent } from '@/utils/subscriptionAccess';
+import { useFocusEffect } from '@react-navigation/native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Platform,
@@ -21,13 +23,13 @@ import {
   StatusBar,
   StyleSheet,
   View,
-} from "react-native";
-import { InterstitialAd, TestIds } from "react-native-google-mobile-ads";
+} from 'react-native';
+import { InterstitialAd, TestIds } from 'react-native-google-mobile-ads';
 
 const HEADER_MAX_HEIGHT = 300;
 const interstitialAdUnitId = __DEV__
   ? TestIds.INTERSTITIAL
-  : "ca-app-pub-1115499314550450/5516302167";
+  : 'ca-app-pub-1115499314550450/5516302167';
 const interstitialIOSAdUnitId = TestIds.INTERSTITIAL;
 
 const ContentDetailScreen = () => {
@@ -42,36 +44,40 @@ const ContentDetailScreen = () => {
   const { updateProfile, profile } = useProfile();
   const { showToast } = useToast();
   const [showAdGate, setShowAdGate] = useState(false);
-  const { isPremium } = useProfile();
+  const isPremium = profile?.subscription?.status === 'active' &&
+    profile?.subscription?.plan !== 'Free';
+  const canAccessPremium = canAccessPremiumContent(isPremium);
   const preloadedAd = useRef<InterstitialAd | null>(null);
 
   const inProgress =
-    content?.mode === "reading" ? progressReading : progressWatching;
+    content?.mode === 'reading' ? progressReading : progressWatching;
 
-  useEffect(() => {
-    const fetchContent = async () => {
-      setLoading(true);
-      try {
-        const data = await fetchContentById(contentId);
-        if (data) {
-          setContent(data);
-        } else {
-          showToast("Content not found", "error");
-          router.back();
-        }
-      } catch (error) {
-        console.error("Error fetching content:", error);
-        showToast("Failed to load content", "error");
+  const loadContent = useCallback(async () => {
+    if (!contentId) return;
+
+    setLoading(true);
+    try {
+      const data = await fetchContentById(contentId, true);
+      if (data) {
+        setContent(data);
+      } else {
+        showToast('Content not found', 'error');
         router.back();
-      } finally {
-        setLoading(false);
       }
-    };
-
-    if (contentId) {
-      fetchContent();
+    } catch (error) {
+      console.error('Error fetching content:', error);
+      showToast('Failed to load content', 'error');
+      router.back();
+    } finally {
+      setLoading(false);
     }
-  }, [contentId]);
+  }, [contentId, fetchContentById, router, showToast]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadContent();
+    }, [loadContent]),
+  );
 
   useEffect(() => {
     const adId = Platform.select({
@@ -85,44 +91,9 @@ const ContentDetailScreen = () => {
     preloadedAd.current = ad;
   }, []);
 
-  const handleStart = () => {
+  const proceed = useCallback(() => {
     if (content) {
-      if (isPremium) {
-        proceed();
-        return;
-      }
-
-      if (content.package === "free" && !isPremium) {
-        setShowAdGate(true);
-        return;
-      }
-
-      if (content.package === "premium" && !isPremium) {
-        return;
-      }
-
-      proceed();
-    }
-  };
-
-  const handleShare = async () => {
-    if (!content) return;
-
-    try {
-      const shareLink = "https://smcomicsapp.com/content";
-      await Share.share({
-        message: `${shareLink}/${content.id}`,
-        url: content?.thumbnail,
-        title: content?.title,
-      });
-    } catch (error) {
-      console.error("Error sharing content:", error);
-    }
-  };
-
-  const proceed = () => {
-    if (content) {
-      if (content.mode === "reading") {
+      if (content.mode === 'reading') {
         router.push(`/reader/${content.id}`);
       } else {
         router.push({
@@ -131,21 +102,61 @@ const ContentDetailScreen = () => {
         });
       }
     }
-  };
+  }, [content, router]);
 
-  const handleAdComplete = () => {
+  const handleStart = useCallback(() => {
+    if (!content) return;
+
+    if (isPremium) {
+      proceed();
+      return;
+    }
+
+    if (canAccessPremium && content.package === 'premium') {
+      proceed();
+      return;
+    }
+
+    if (content.package === 'free' && !isPremium) {
+      setShowAdGate(true);
+      return;
+    }
+
+    if (content.package === 'premium' && !isPremium) {
+      return;
+    }
+
+    proceed();
+  }, [canAccessPremium, content, isPremium, proceed]);
+
+  const handleShare = useCallback(async () => {
+    if (!content) return;
+
+    try {
+      const shareLink = 'https://smcomicsapp.com/content';
+      await Share.share({
+        message: `${shareLink}/${content.id}`,
+        url: content?.thumbnail,
+        title: content?.title,
+      });
+    } catch (error) {
+      console.error('Error sharing content:', error);
+    }
+  }, [content]);
+
+  const handleAdComplete = useCallback(() => {
     setShowAdGate(false);
     proceed();
-  };
+  }, [proceed]);
 
-  const handleSkipWithCoin = () => {
+  const handleSkipWithCoin = useCallback(() => {
     if (!profile) {
-      showToast("User profile not found", "error");
+      showToast('User profile not found', 'error');
       return;
     }
 
     if (profile.coins < SKIP_WITH_COIN_COST) {
-      showToast("Not enough SM Coins to skip the ad", "warning");
+      showToast('Not enough SM Coins to skip the ad', 'warning');
       return;
     }
 
@@ -154,7 +165,7 @@ const ContentDetailScreen = () => {
       coins: profile.coins - SKIP_WITH_COIN_COST,
     });
     proceed();
-  };
+  }, [profile, proceed, showToast, updateProfile]);
 
   if (loading) {
     return <ContentDetailSkeleton />;
@@ -198,14 +209,16 @@ const ContentDetailScreen = () => {
         style={[
           styles.readButtonContainer,
           {
-            backgroundColor: theme.colors.surfaceVariant + "CC",
+            backgroundColor: theme.colors.surfaceVariant + 'CC',
             flexDirection:
-              content.package === "premium" && !isPremium ? "row" : "column",
-            justifyContent: "center",
+              content.package === 'premium' && !canAccessPremium
+                ? 'row'
+                : 'column',
+            justifyContent: 'center',
             alignItems:
-              content.package === "premium" && !isPremium
-                ? "center"
-                : "stretch",
+              content.package === 'premium' && !canAccessPremium
+                ? 'center'
+                : 'stretch',
             gap: 14,
           },
         ]}
@@ -214,19 +227,23 @@ const ContentDetailScreen = () => {
           onPress={handleStart}
           size="small"
           title={
-            content.package === "premium" && !isPremium
-              ? "Subscribe To View"
+            content.package === 'premium' && !canAccessPremium
+              ? 'Subscribe To View'
               : contentInUserProgress
-                ? "Continue"
-                : "Start"
+                ? 'Continue'
+                : 'Start'
           }
           icon={
-            content.package === "premium" && !isPremium ? "lock-closed" : "book"
+            content.package === 'premium' && !canAccessPremium
+              ? 'lock-closed'
+              : 'book'
           }
-          variant={contentInUserProgress ? "secondary" : "primary"}
-          disabled={content.package === "premium" && !isPremium}
+          variant={contentInUserProgress ? 'secondary' : 'primary'}
+          disabled={content.package === 'premium' && !canAccessPremium}
         />
-        {content.package === "premium" && !isPremium && <GetSmCoinButton />}
+        {content.package === 'premium' && !canAccessPremium && (
+          <GetSmCoinButton />
+        )}
       </View>
       <AdGate
         visible={showAdGate}
@@ -252,8 +269,8 @@ const styles = StyleSheet.create({
     gap: DarkTheme.gap,
   },
   progressHeader: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   progressTitle: {
@@ -261,11 +278,11 @@ const styles = StyleSheet.create({
     fontFamily: DarkTheme.typography.fonts.medium,
   },
   progressStats: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   progressStat: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 4,
   },
   statNumber: {
@@ -280,15 +297,15 @@ const styles = StyleSheet.create({
   progressBar: {
     height: 6,
     borderRadius: 3,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   progressFill: {
-    height: "100%",
+    height: '100%',
     borderRadius: 3,
   },
   progressFooter: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
   },
   progressStatus: {
@@ -313,12 +330,12 @@ const styles = StyleSheet.create({
     fontFamily: DarkTheme.typography.fonts.medium,
   },
   metaSection: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   metaItem: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
   },
   metaText: {
@@ -326,17 +343,17 @@ const styles = StyleSheet.create({
     fontFamily: DarkTheme.typography.fonts.regular,
   },
   ratingSection: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   ratingContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   stars: {
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 2,
   },
   ratingText: {
@@ -347,12 +364,12 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   genreSection: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
   genreTag: {
@@ -363,7 +380,7 @@ const styles = StyleSheet.create({
   genreText: {
     fontSize: 12,
     fontFamily: DarkTheme.typography.fonts.medium,
-    textTransform: "capitalize",
+    textTransform: 'capitalize',
   },
   synopsisCard: {
     padding: DarkTheme.padding.glass,
@@ -383,11 +400,11 @@ const styles = StyleSheet.create({
     gap: DarkTheme.gap,
   },
   statsGrid: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   statItem: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 4,
   },
   statValue: {
@@ -405,9 +422,9 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   collectionButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     padding: 12,
     borderRadius: 12,
     gap: 8,
@@ -417,7 +434,7 @@ const styles = StyleSheet.create({
     fontFamily: DarkTheme.typography.fonts.medium,
   },
   readButtonContainer: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
@@ -427,9 +444,9 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   noAccessStyle: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
     gap: 8,
   },
 });

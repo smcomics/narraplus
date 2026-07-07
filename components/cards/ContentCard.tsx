@@ -3,6 +3,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { DarkTheme } from '@/theme/theme';
 import { Content } from '@/types/content.type';
 import { renderStars } from '@/utils/jsxHelper';
+import { isIOSSubscriptionPurchaseDisabled } from '@/utils/subscriptionAccess';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
@@ -40,7 +41,8 @@ const ContentCard = ({
           />
 
           {/* Premium Badge */}
-          {content?.package === 'premium' && (
+          {content?.package === 'premium' &&
+            !isIOSSubscriptionPurchaseDisabled && (
             <View
               style={[
                 styles.premiumBadge,

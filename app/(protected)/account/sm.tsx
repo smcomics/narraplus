@@ -2,13 +2,17 @@ import { BackgroundWrapper } from '@/components/layout/BackgroundWrapper';
 import Back from '@/components/ui/Back';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
-import { useAuth } from '@/providers/AuthProvider';
 import { useProfile } from '@/providers/ProfileProvider';
 import { useSubscription } from '@/providers/SubscriptionProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { DarkTheme } from '@/theme/theme';
 import { calculateNextPaymentDate } from '@/utils/helper';
+import {
+  canUseSubscriptionPurchase,
+  isIOSSubscriptionPurchaseDisabled,
+  subscriptionUnavailableMessage,
+} from '@/utils/subscriptionAccess';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -22,21 +26,55 @@ import {
 
 export default function SMComicScreen() {
   const { theme } = useTheme();
-  const { user } = useAuth();
   const { profile, updateProfile } = useProfile();
   const { getPlanByTier } = useSubscription();
   const { showToast } = useToast();
   const [processing, setProcessing] = useState(false);
   const bronzePlan = getPlanByTier('bronze');
 
+  if (isIOSSubscriptionPurchaseDisabled) {
+    return (
+      <BackgroundWrapper variant="withCircles" paddingBottom={0}>
+        <Back title="Narraplus Wallet" />
+        <View style={styles.iosContainer}>
+          <Text style={[styles.subscriptionTitle, { color: theme.colors.text }]}>
+            Free access on iOS
+          </Text>
+          <Text
+            style={[
+              styles.subscriptionDescription,
+              { color: theme.colors.textSecondary, textAlign: 'center' },
+            ]}
+          >
+            Subscription features are unavailable on iOS in this version.
+            Coins and free content access remain available.
+          </Text>
+          <Button
+            title="Back to Home"
+            onPress={() => router.replace('/(protected)/home')}
+            size="small"
+            style={styles.subscribeButton}
+          />
+        </View>
+      </BackgroundWrapper>
+    );
+  }
+
   const bronzePlanCost = bronzePlan?.coinCost || 5000;
   const userCoins = profile?.coins || 0;
   const hasActiveSubscription = profile?.subscription?.status === 'active';
 
   const canPurchaseBronze =
-    !hasActiveSubscription && userCoins >= bronzePlanCost;
+    canUseSubscriptionPurchase &&
+    !hasActiveSubscription &&
+    userCoins >= bronzePlanCost;
 
   const handleBronzeSubscription = async () => {
+    if (!canUseSubscriptionPurchase) {
+      showToast(subscriptionUnavailableMessage, 'info');
+      return;
+    }
+
     if (!profile || !canPurchaseBronze || !bronzePlan) return;
 
     const subscriptionData = {
@@ -58,9 +96,9 @@ export default function SMComicScreen() {
       });
       showToast(
         `🎉 Bronze subscription activated for ${bronzePlanCost} coins!`,
-        'success'
+        'success',
       );
-    } catch (error) {
+    } catch {
       showToast('Failed to process subscription', 'error');
     } finally {
       setProcessing(false);
@@ -192,7 +230,9 @@ export default function SMComicScreen() {
               { color: theme.colors.textSecondary },
             ]}
           >
-            Unlock basic premium features with your Narra Coins
+            {isIOSSubscriptionPurchaseDisabled
+              ? `${subscriptionUnavailableMessage} Reading and watching remain available.`
+              : 'Unlock basic premium features with your Narra Coins'}
           </Text>
 
           <View style={styles.subscriptionFooter}>
@@ -205,11 +245,13 @@ export default function SMComicScreen() {
 
             <Button
               title={
-                hasActiveSubscription
-                  ? 'Currently Active'
-                  : userCoins < bronzePlanCost
-                  ? `Need ${bronzePlanCost - userCoins} More Coins`
-                  : 'Activate with Coins'
+                isIOSSubscriptionPurchaseDisabled
+                  ? 'Unavailable on iOS'
+                  : hasActiveSubscription
+                    ? 'Currently Active'
+                    : userCoins < bronzePlanCost
+                      ? `Need ${bronzePlanCost - userCoins} More Coins`
+                      : 'Activate with Coins'
               }
               onPress={handleBronzeSubscription}
               variant={canPurchaseBronze ? 'primary' : 'outline'}
@@ -348,6 +390,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: DarkTheme.padding.appPadding,
     marginVertical: 16,
     padding: 20,
+  },
+  iosContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: DarkTheme.padding.appPadding,
+    gap: 14,
   },
   balanceHeader: {
     flexDirection: 'row',

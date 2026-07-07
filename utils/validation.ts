@@ -92,7 +92,7 @@ export const validationRules: { [key: string]: ValidationRules } = {
       pattern: /^[a-zA-Z0-9_]+$/,
     },
     phone: {
-      required: true,
+      required: false,
       pattern: /^\+?[\d\s\-\(\)]{10,}$/,
     },
     password: {

@@ -1,14 +1,14 @@
-import UserInProgress from "@/components/content/UserInProgress";
-import BookmarkButton from "@/components/ui/BookmarkButton";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { useCategory } from "@/providers/CategoryProvider";
-import { DarkTheme } from "@/theme/theme";
-import { Content, ContentProgress } from "@/types/content.type";
-import { renderStars } from "@/utils/jsxHelper";
-import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import UserInProgress from '@/components/content/UserInProgress';
+import BookmarkButton from '@/components/ui/BookmarkButton';
+import { GlassCard } from '@/components/ui/GlassCard';
+import { useCategory } from '@/providers/CategoryProvider';
+import { DarkTheme } from '@/theme/theme';
+import { Content, ContentProgress } from '@/types/content.type';
+import { renderStars } from '@/utils/jsxHelper';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const ContentInfo = ({
   content,
@@ -65,7 +65,7 @@ const ContentInfo = ({
             <Text
               style={[styles.metaText, { color: theme.colors.textSecondary }]}
             >
-              {content?.length} {isReadingType ? "pages" : "minutes"}
+              {content?.length} {isReadingType ? 'pages' : 'minutes'}
             </Text>
           </View>
 
@@ -88,7 +88,7 @@ const ContentInfo = ({
             style={styles.ratingContainer}
             onPress={() =>
               router.push({
-                pathname: "/(protected)/reviews",
+                pathname: '/(protected)/reviews',
                 params: {
                   contentId: content?.id,
                   contentTitle: content?.title,
@@ -101,11 +101,12 @@ const ContentInfo = ({
               {renderStars(content.rating || 0, 16)}
             </View>
             <Text style={[styles.ratingText, { color: theme.colors.text }]}>
-              {content?.rating} ({content?.reviews?.toLocaleString()} reviews)
+              {content?.rating.toFixed(1)} ({content?.reviews?.toLocaleString()}{' '}
+              reviews)
             </Text>
           </TouchableOpacity>
 
-          <View style={{ flexDirection: "row", gap: 10 }}>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
             <TouchableOpacity
               style={[
                 styles.shareButton,
@@ -131,7 +132,7 @@ const ContentInfo = ({
             key={index}
             style={[
               styles.genreTag,
-              { backgroundColor: theme.colors.primary + "20" },
+              { backgroundColor: theme.colors.primary + '20' },
             ]}
           >
             <Text style={[styles.genreText, { color: theme.colors.primary }]}>
@@ -214,7 +215,7 @@ const ContentInfo = ({
         <TouchableOpacity
           style={[
             styles.collectionButton,
-            { backgroundColor: theme.colors.primary + "20" },
+            { backgroundColor: theme.colors.primary + '20' },
           ]}
           onPress={() =>
             router.push(`/(protected)/collection/${content?.collectionId}`)
@@ -254,8 +255,8 @@ const styles = StyleSheet.create({
     gap: DarkTheme.gap,
   },
   progressHeader: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   progressTitle: {
@@ -263,11 +264,11 @@ const styles = StyleSheet.create({
     fontFamily: DarkTheme.typography.fonts.medium,
   },
   progressStats: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   progressStat: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 4,
   },
   statNumber: {
@@ -282,15 +283,15 @@ const styles = StyleSheet.create({
   progressBar: {
     height: 6,
     borderRadius: 3,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   progressFill: {
-    height: "100%",
+    height: '100%',
     borderRadius: 3,
   },
   progressFooter: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
   },
   progressStatus: {
@@ -315,12 +316,12 @@ const styles = StyleSheet.create({
     fontFamily: DarkTheme.typography.fonts.medium,
   },
   metaSection: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   metaItem: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
   },
   metaText: {
@@ -328,17 +329,17 @@ const styles = StyleSheet.create({
     fontFamily: DarkTheme.typography.fonts.regular,
   },
   ratingSection: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   ratingContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   stars: {
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 2,
   },
   ratingText: {
@@ -349,12 +350,12 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   genreSection: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
   genreTag: {
@@ -365,7 +366,7 @@ const styles = StyleSheet.create({
   genreText: {
     fontSize: 12,
     fontFamily: DarkTheme.typography.fonts.medium,
-    textTransform: "capitalize",
+    textTransform: 'capitalize',
   },
   synopsisCard: {
     padding: DarkTheme.padding.glass,
@@ -385,11 +386,11 @@ const styles = StyleSheet.create({
     gap: DarkTheme.gap,
   },
   statsGrid: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   statItem: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 4,
   },
   statValue: {
@@ -407,9 +408,9 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   collectionButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     padding: 12,
     borderRadius: 12,
     gap: 8,
@@ -419,7 +420,7 @@ const styles = StyleSheet.create({
     fontFamily: DarkTheme.typography.fonts.medium,
   },
   readButtonContainer: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
@@ -429,9 +430,9 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   noAccessStyle: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
     gap: 8,
   },
 });

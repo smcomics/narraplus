@@ -1,17 +1,16 @@
 import { firestore } from '@/firebase';
+import { incrementAnalyticsCounters } from '@/services/analytics.service';
 import { updateProfile, User } from 'firebase/auth';
 import {
   collection,
   doc,
   getDoc,
-  increment,
   serverTimestamp,
   setDoc,
-  updateDoc,
 } from 'firebase/firestore';
 import { generateReferralCode } from './helper';
 
-const processNewAuth = async (user: User) => {
+export const processNewAuth = async (user: User) => {
   const usersCollectionRef = collection(firestore, 'users');
   const userDocRef = doc(usersCollectionRef, user?.uid);
 
@@ -39,10 +38,6 @@ const processNewAuth = async (user: User) => {
       subscription: subscriptionData,
     });
 
-    const analyticsRef = doc(firestore, 'analytics', 'analytics');
-
-    await updateDoc(analyticsRef, {
-      users: increment(1),
-    });
+    await incrementAnalyticsCounters({ users: 1 });
   }
 };

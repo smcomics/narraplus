@@ -1,7 +1,7 @@
 import { PostMedia as PostMediaType } from '@/types/community.types';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import React, { useState } from 'react';
+import React, { memo, useState } from 'react';
 import {
   Dimensions,
   Modal,
@@ -16,7 +16,7 @@ interface PostMediaProps {
   media: PostMediaType[];
 }
 
-export const PostMedia: React.FC<PostMediaProps> = ({ media }) => {
+const PostMediaComponent: React.FC<PostMediaProps> = ({ media }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
 
@@ -70,6 +70,9 @@ export const PostMedia: React.FC<PostMediaProps> = ({ media }) => {
     </>
   );
 };
+
+export const PostMedia = memo(PostMediaComponent);
+PostMedia.displayName = 'PostMedia';
 
 const styles = StyleSheet.create({
   container: {

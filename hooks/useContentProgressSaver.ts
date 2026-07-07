@@ -9,6 +9,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { useCallback, useRef } from "react";
+import { incrementAnalyticsCounters } from "@/services/analytics.service";
 
 type SaveArgs = {
   userId: string;
@@ -43,7 +44,6 @@ export const useContentProgressSaver = () => {
 
         const userRef = doc(firestore, "users", userId);
         const contentRef = doc(firestore, "contents", contentId);
-        const analyticsRef = doc(firestore, "analytics", "analytics");
         const progressRef = doc(
           collection(userRef, "contentProgress"),
           contentId,
@@ -51,13 +51,13 @@ export const useContentProgressSaver = () => {
 
         await Promise.all([
           updateDoc(contentRef, { totalViews: increment(1) }),
-          updateDoc(analyticsRef, { views: increment(1) }),
+          incrementAnalyticsCounters({ views: 1 }),
         ]);
 
         if (isComplete) {
           await Promise.all([
             updateDoc(contentRef, { totalCompletions: increment(1) }),
-            updateDoc(analyticsRef, { completion: increment(1) }),
+            incrementAnalyticsCounters({ completion: 1 }),
           ]);
         }
 

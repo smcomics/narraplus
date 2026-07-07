@@ -16,7 +16,6 @@ function AddUpdateReview() {
   const params = useLocalSearchParams();
   const contentId = params.contentId as string;
   const contentTitle = params.contentTitle as string;
-  const totalReviews = params.totalReviews as string;
   const userRating = params.userRating ? Number(params.userRating) : 0;
   const userComment = (params.userComment as string) || '';
   const router = useRouter();
@@ -38,7 +37,7 @@ function AddUpdateReview() {
     setLoading(true);
 
     try {
-      addOrUpdateReview({
+      await addOrUpdateReview({
         contentId,
         rating,
         comment,

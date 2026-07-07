@@ -24,6 +24,9 @@ build-dev:
 run-ios-device:
 	npx expo run:ios --device
 
+run-android-device:
+	npx expo run:android --device
+
 build-dev-ios:
 	eas build --platform ios --profile development-simulator
 

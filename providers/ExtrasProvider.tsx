@@ -9,7 +9,7 @@ import {
   limit,
   orderBy,
   query,
-  setDoc,
+  runTransaction,
   updateDoc,
   where,
 } from 'firebase/firestore';
@@ -34,6 +34,28 @@ export const ExtrasContext = createContext<ExtrasContextType>(
 
 export function ExtrasProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+
+  const calculateAverageRating = (
+    currentAverage: number,
+    currentCount: number,
+    previousRating: number | null,
+    nextRating: number,
+  ) => {
+    const safeCount = Math.max(currentCount, 0);
+
+    if (previousRating === null) {
+      const nextTotal = safeCount + 1;
+      return nextTotal === 0
+        ? nextRating
+        : ((currentAverage * safeCount) + nextRating) / nextTotal;
+    }
+
+    if (safeCount === 0) {
+      return nextRating;
+    }
+
+    return ((currentAverage * safeCount) - previousRating + nextRating) / safeCount;
+  };
 
   const listComicReviews = async (contentId: string) => {
     try {
@@ -61,35 +83,62 @@ export function ExtrasProvider({ children }: { children: ReactNode }) {
     if (!user) return;
 
     try {
-      if (review.isEditing) {
-        const reviewsRef = collection(
-          firestore,
-          'contents',
-          review.contentId,
-          'reviews'
-        );
-        const q = query(reviewsRef, where('userId', '==', user.uid));
-        const querySnapshot = await getDocs(q);
+      const contentRef = doc(firestore, CONTENTS_TABLE, review.contentId);
+      const reviewsRef = collection(
+        firestore,
+        CONTENTS_TABLE,
+        review.contentId,
+        REVIEWS_TABLE,
+      );
+      const q = query(reviewsRef, where('userId', '==', user.uid));
+      const querySnapshot = await getDocs(q);
+      const existingReviewDoc = querySnapshot.docs[0] ?? null;
+      const reviewId =
+        existingReviewDoc?.id || `${user.uid}_${Date.now().toString()}`;
+      const reviewRef = doc(
+        firestore,
+        CONTENTS_TABLE,
+        review.contentId,
+        REVIEWS_TABLE,
+        reviewId,
+      );
 
-        if (!querySnapshot.empty) {
-          const reviewDoc = querySnapshot.docs[0];
-          await updateDoc(reviewDoc.ref, {
+      await runTransaction(firestore, async (transaction) => {
+        const contentSnap = await transaction.get(contentRef);
+        const contentData = contentSnap.exists()
+          ? contentSnap.data()
+          : null;
+        const currentAverage = Number(contentData?.rating ?? 0);
+        const currentCount = Number(contentData?.reviews ?? 0);
+
+        if (existingReviewDoc) {
+          const previousRating = Number(existingReviewDoc.data().rating ?? 0);
+
+          transaction.update(reviewRef, {
             rating: review.rating,
-            reviewText: review?.comment,
+            reviewText: review.comment,
             updated_at: new Date(),
           });
-        }
-      } else {
-        const reviewId = `${user.uid}_${Date.now()}`;
-        const reviewRef = doc(
-          firestore,
-          'contents',
-          review.contentId,
-          'reviews',
-          reviewId
-        );
 
-        await setDoc(reviewRef, {
+          transaction.set(
+            contentRef,
+            {
+              rating: calculateAverageRating(
+                currentAverage,
+                currentCount,
+                previousRating,
+                review.rating,
+              ),
+              reviews: currentCount,
+              totalRatings: currentCount,
+              updatedAt: new Date(),
+            },
+            { merge: true },
+          );
+          return;
+        }
+
+        transaction.set(reviewRef, {
           id: reviewId,
           userId: user.uid,
           reviewer: user.displayName || 'Anonymous User',
@@ -99,8 +148,28 @@ export function ExtrasProvider({ children }: { children: ReactNode }) {
           created_at: new Date(),
           updated_at: new Date(),
         });
-      }
-    } catch (error) {}
+
+        const nextCount = currentCount + 1;
+        transaction.set(
+          contentRef,
+          {
+            rating: calculateAverageRating(
+              currentAverage,
+              currentCount,
+              null,
+              review.rating,
+            ),
+            reviews: nextCount,
+            totalRatings: nextCount,
+            updatedAt: new Date(),
+          },
+          { merge: true },
+        );
+      });
+    } catch (error) {
+      console.error('Error saving review:', error);
+      throw error;
+    }
   };
 
   const hasUserVoted = async (reviewId: string): Promise<boolean> => {

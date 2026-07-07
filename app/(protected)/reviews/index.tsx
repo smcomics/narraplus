@@ -10,8 +10,9 @@ import { useToast } from '@/providers/ToastProvider';
 import { DarkTheme } from '@/theme/theme';
 import { Review } from '@/types/extras.type';
 import { formatDate } from '@/utils/helper';
+import { useFocusEffect } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   Animated,
   FlatList,
@@ -37,9 +38,13 @@ export default function ReviewScreen() {
   const [hasUserReviewed, setHasUserReviewed] = useState(false);
   const scrollY = new Animated.Value(0);
 
-  useEffect(() => {
-    loadReviews();
-  }, [contentId, refresh]);
+  useFocusEffect(
+    useCallback(() => {
+      if (contentId) {
+        loadReviews();
+      }
+    }, [contentId, refresh]),
+  );
 
   const loadReviews = async () => {
     try {
@@ -49,7 +54,7 @@ export default function ReviewScreen() {
       setReviews(reviewsData);
 
       const userHasReviewed = reviewsData?.some(
-        (review) => review.userId === user?.uid
+        (review) => review.userId === user?.uid,
       );
 
       setHasUserReviewed(userHasReviewed);
@@ -76,8 +81,8 @@ export default function ReviewScreen() {
           prev.map((review) =>
             review.id === reviewId
               ? { ...review, helpfulVote: (review.helpfulVote || 0) + 1 }
-              : review
-          )
+              : review,
+          ),
         );
         showToast('Marked as helpful!', 'success');
       } else {
@@ -116,7 +121,7 @@ export default function ReviewScreen() {
 
   return (
     <BackgroundWrapper variant="withCircles">
-      <Back title={contentTitle} subtitle={`${totalReviews} review`} />
+      <Back title={contentTitle} subtitle={`${reviews.length} review`} />
 
       <FlatList
         data={reviews}
@@ -133,7 +138,7 @@ export default function ReviewScreen() {
         }
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: false }
+          { useNativeDriver: false },
         )}
       />
 
